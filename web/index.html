@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Irma's Boutique · Ropa de hombre y mujer</title>
+  <meta name="description" content="Irma's Boutique: ropa de hombre y mujer. Míranos en vivo, aparta tu prenda y recíbela.">
+  <meta name="theme-color" content="#2a1f1b">
+  <!-- Versión de muestra: quitar esta línea cuando la tienda la apruebe, para que aparezca en Google -->
+  <meta name="robots" content="noindex">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="estilos.css">
+  <script>document.documentElement.classList.add("js");</script>
+</head>
+<body class="con-intro">
+
+  <div class="intro" id="intro">
+    <video id="intro-video" muted playsinline preload="auto" poster="assets/puerta.webp" src="assets/intro.mp4" aria-hidden="true"></video>
+    <div class="intro-velo" id="intro-velo"></div>
+    <img class="intro-logo" id="intro-logo" src="assets/logo.webp" alt="Irma's Boutique" width="1200" height="527">
+    <button type="button" class="saltar" id="saltar">Saltar intro</button>
+  </div>
+
+  <main>
+    <section class="portada" id="inicio">
+      <div class="portada-fondo" id="portada-fondo"></div>
+      <div class="portada-texto">
+        <h1><img src="assets/logo.webp" alt="Irma's Boutique" width="1200" height="527"></h1>
+        <p class="lema">Ropa de hombre y mujer</p>
+        <div class="botones">
+          <a class="boton claro" href="#secciones">Ver la tienda</a>
+          <a class="boton linea" data-grupo="mujer">Grupo Mujer</a>
+          <a class="boton linea" data-grupo="hombre">Grupo Hombre</a>
+        </div>
+      </div>
+      <a class="bajar" href="#marcas" aria-label="Bajar"><span></span></a>
+    </section>
+
+    <section class="marcas" id="marcas" aria-labelledby="t-marcas">
+      <h2 id="t-marcas" class="sobretitulo">Marcas que encuentras aquí</h2>
+      <div class="cinta">
+        <ul>
+          <li><img src="assets/marca-zara.webp" alt="Zara" width="224" height="96"></li>
+          <li><img src="assets/marca-bershka.webp" alt="Bershka" width="642" height="96"></li>
+          <li><img src="assets/marca-stradivarius.webp" alt="Stradivarius" width="658" height="96"></li>
+          <li><img src="assets/marca-lefties.webp" alt="Lefties" width="518" height="96"></li>
+          <li><img src="assets/marca-bluebanana.webp" alt="Blue Banana" width="288" height="96"></li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="mitades" id="secciones" aria-label="Secciones">
+      <a class="mitad" data-grupo="mujer">
+        <img src="assets/mujer.webp" alt="Vestidos y blusas colgados en la tienda" width="600" height="750" loading="lazy">
+        <span><strong>Mujer</strong><em>Unirme al grupo de WhatsApp</em></span>
+      </a>
+      <a class="mitad" data-grupo="hombre">
+        <img src="assets/hombre.webp" alt="Buzos doblados y zapatillas en una mesa" width="720" height="712" loading="lazy">
+        <span><strong>Hombre</strong><em>Unirme al grupo de WhatsApp</em></span>
+      </a>
+    </section>
+
+    <section class="vistazo" aria-labelledby="t-vistazo">
+      <header data-aparece>
+        <h2 id="t-vistazo">Un vistazo adentro</h2>
+        <div class="flechas">
+          <button type="button" data-mover="-1" aria-label="Fotos anteriores">←</button>
+          <button type="button" data-mover="1" aria-label="Fotos siguientes">→</button>
+        </div>
+      </header>
+      <ul class="carrusel" id="carrusel">
+        <li data-aparece><img src="assets/vista-1.webp" alt="Percheros y mesa de exhibición" width="720" height="900" loading="lazy"></li>
+        <li data-aparece><img src="assets/vista-2.webp" alt="Abrigos colgados y ropa doblada" width="720" height="900" loading="lazy"></li>
+        <li data-aparece><img src="assets/vista-3.webp" alt="Mesa con buzos doblados" width="720" height="900" loading="lazy"></li>
+        <li data-aparece><img src="assets/vista-4.webp" alt="Entrada de la boutique" width="720" height="667" loading="lazy"></li>
+      </ul>
+    </section>
+
+    <section class="live" aria-labelledby="t-live">
+      <div data-aparece>
+        <p class="en-vivo"><span></span> En vivo</p>
+        <h2 id="t-live">Ropa nueva en nuestros lives de TikTok</h2>
+        <p>Cada live trae prendas distintas y de pocas unidades. La que ves, se aparta al momento.</p>
+        <div class="cuenta" id="cuenta" hidden>
+          <div><b data-c="d">0</b><small>días</small></div>
+          <div><b data-c="h">0</b><small>horas</small></div>
+          <div><b data-c="m">0</b><small>min</small></div>
+          <div><b data-c="s">0</b><small>seg</small></div>
+        </div>
+        <p>Entra a tu grupo de WhatsApp y entérate del próximo live.</p>
+        <div class="botones">
+          <a class="boton claro" data-grupo="mujer">Grupo Mujer</a>
+          <a class="boton claro" data-grupo="hombre">Grupo Hombre</a>
+          <a class="boton linea" id="boton-live" hidden>Ver los lives en TikTok</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="pasos" aria-labelledby="t-pasos">
+      <h2 id="t-pasos" data-aparece>Cómo comprar</h2>
+      <ol>
+        <li data-aparece><b>1</b><h3>Mírala en el live</h3><p>Elige la prenda que te guste mientras la mostramos.</p></li>
+        <li data-aparece><b>2</b><h3>Apártala</h3><p>Escríbenos por el grupo y paga un adelanto o el total.</p></li>
+        <li data-aparece><b>3</b><h3>Recíbela</h3><p>La guardamos en una bolsa con tu nombre y la enviamos.</p></li>
+      </ol>
+    </section>
+
+    <section class="ubicacion" id="ubicacion" aria-labelledby="t-ubicacion">
+      <header data-aparece>
+        <h2 id="t-ubicacion">Visítanos</h2>
+        <p>Busca nuestro letrero sobre la fachada de madera.</p>
+      </header>
+      <div class="ubicacion-caja">
+        <figure data-aparece>
+          <img src="assets/puerta.webp" alt="Fachada de Irma's Boutique con su letrero y la puerta de vidrio" width="720" height="1280" loading="lazy">
+        </figure>
+        <div class="mapa" data-aparece>
+          <iframe id="mapa" title="Mapa con la ubicación de Irma's Boutique" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+          <div class="mapa-vistas" role="group" aria-label="Tipo de vista">
+            <button type="button" data-vista="m" aria-pressed="true">Mapa</button>
+            <button type="button" data-vista="k" aria-pressed="false">Satélite</button>
+          </div>
+        </div>
+      </div>
+      <a class="boton claro" id="como-llegar" target="_blank" rel="noopener">Cómo llegar</a>
+    </section>
+  </main>
+
+  <footer>
+    <img src="assets/logo.webp" alt="Irma's Boutique" width="1200" height="527" loading="lazy">
+    <p id="ciudad" hidden></p>
+    <nav aria-label="Contacto">
+      <a data-grupo="mujer">Grupo Mujer</a>
+      <a data-grupo="hombre">Grupo Hombre</a>
+      <a href="#ubicacion">Ubicación</a>
+      <a id="pie-tiktok" hidden>TikTok</a>
+    </nav>
+    <small>Las marcas mostradas pertenecen a sus respectivos dueños.</small>
+  </footer>
+
+  <details class="flotante-caja" id="flotante">
+    <summary class="flotante" aria-label="Unirme a un grupo de WhatsApp">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 21l2.1-5.6A8.4 8.4 0 1 1 21 11.5Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </summary>
+    <div class="flotante-menu">
+      <a data-grupo="mujer">Grupo Mujer</a>
+      <a data-grupo="hombre">Grupo Hombre</a>
+    </div>
+  </details>
+
+  <script src="config.js"></script>
+  <script src="main.js"></script>
+</body>
+</html>
