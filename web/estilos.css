@@ -114,13 +114,13 @@ h2 { font-weight: 300; font-size: clamp(1.7rem, 5vw, 3rem); line-height: 1.15; }
 .ubicacion figure { aspect-ratio: 4 / 5; }
 .ubicacion figure img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
 .mapa { height: 420px; }
-.mapa iframe { width: 100%; height: 100%; border: 0; }
+.mapa iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 .mapa-vistas { position: absolute; left: 50%; bottom: 1.6rem; translate: -50% 0; display: flex; padding: 4px; border-radius: 99px; background: var(--cafe); box-shadow: 0 6px 20px rgb(0 0 0 / 0.35); }
 .mapa-vistas button { min-height: 40px; padding: 0 1.1rem; border: 0; border-radius: 99px; background: none; color: var(--crema); font: inherit; font-size: 0.85rem; cursor: pointer; }
 .mapa-vistas button[aria-pressed="true"] { background: var(--crema); color: var(--cafe); }
 @media (min-width: 800px) {
   .ubicacion-caja { grid-template-columns: 2fr 3fr; }
-  .mapa { height: auto; }
+  .mapa { height: auto; min-height: 420px; }
 }
 
 /* ---------- Pie ---------- */

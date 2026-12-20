@@ -203,5 +203,5 @@ async function presentar() {
 }
 
 $("#saltar").addEventListener("click", cerrar);
-if (calmo || location.hash) cerrar();
+if (calmo || location.hash.startsWith("#tienda")) cerrar();
 else presentar();
