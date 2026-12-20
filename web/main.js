@@ -131,11 +131,6 @@ if (!calmo) {
   }, { passive: true });
 }
 
-// El botón flotante se cierra al elegir un grupo o al tocar fuera
-addEventListener("click", (e) => {
-  const menu = $("#flotante");
-  if (menu.open && (!menu.contains(e.target) || e.target.closest("a"))) menu.open = false;
-});
 
 // ---------- Intro: logo -> letrero de la tienda -> puertas ----------
 const intro = $("#intro");
