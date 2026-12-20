@@ -211,3 +211,4 @@ body.con-tienda { overflow: hidden; }
 .datos-botones button:last-child { background: var(--crema); color: var(--cafe); border: 0; font-weight: 600; }
 
 .horario { opacity: 0.85; margin: 0.4rem 0 0.8rem; text-align: center; }
+body.con-intro .barra-tienda { display: none; }
