@@ -1,6 +1,6 @@
 // ---------- Tienda: cuartos -> colgadores -> ropa ----------
 // Rutas: #tienda/mujer  (lista de colgadores)   #tienda/mujer/1  (ropa del colgador 1)
-// Si la tienda inició sesión (admin.html), en cada colgador aparece "Agregar fotos" y una ✕ en cada foto.
+// Si la tienda inició sesión (entrar-tienda.html), en cada colgador aparece "Agregar fotos" y una ✕ en cada foto.
 (() => {
   const C = window.CATALOGO || {};
   const S = (window.TIENDA || {}).supabase || {};
@@ -184,7 +184,7 @@
     document.body.append(fondo);
   }
 
-  // ---- Modo tienda (sesión iniciada en admin.html) ----
+  // ---- Modo tienda (sesión iniciada en entrar-tienda.html) ----
   async function verSesion() {
     if (!db) return;
     const { data } = await db.auth.getSession();

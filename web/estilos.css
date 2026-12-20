@@ -57,7 +57,7 @@ h2 { font-weight: 300; font-size: clamp(1.7rem, 5vw, 3rem); line-height: 1.15; }
 .sobretitulo { font-size: 0.75rem; font-weight: 400; letter-spacing: 0.3em; text-transform: uppercase; opacity: 0.75; margin-bottom: 2rem; }
 .cinta { display: flex; overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); }
 .cinta ul { display: flex; flex: none; align-items: center; min-width: 100%; justify-content: space-around; gap: clamp(3rem, 7vw, 6rem); padding-right: clamp(3rem, 7vw, 6rem); animation: cinta 26s linear infinite; }
-.cinta img { height: clamp(24px, 4vw, 36px); width: auto; max-width: none; opacity: 0.85; }
+.cinta li { flex: none; font-size: clamp(1.1rem, 2.6vw, 1.6rem); letter-spacing: 0.18em; text-transform: uppercase; white-space: nowrap; opacity: 0.85; }
 @keyframes cinta { to { transform: translateX(-100%); } }
 
 /* ---------- Mujer / Hombre ---------- */

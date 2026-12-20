@@ -1,6 +1,6 @@
 // Datos de la tienda. Se cambian aquí, sin tocar el resto de la página.
 window.TIENDA = {
-  // Supabase: donde se guardan las fotos que sube la señora desde admin.html
+  // Supabase: donde se guardan las fotos que sube la señora desde entrar-tienda.html
   // (Supabase > Project Settings > API: "Project URL" y la clave "anon public")
   supabase: { url: "https://qquylgydhtokjdvahybt.supabase.co", clave: "sb_publishable_Wd4fIJb88edM5uGTUJV_-A_oCr1d4YT" },
   grupos: { // enlaces de invitación a los grupos de WhatsApp
