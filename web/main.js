@@ -15,7 +15,7 @@ function aplicarDatos() {
   enlazar($("#pie-clapper"), T.clapper);
   const principal = T.cuentas?.[0]?.usuario ? "https://www.tiktok.com/@" + T.cuentas[0].usuario : T.tiktok;
   enlazar($("#pie-tiktok"), principal);
-  enlazar($("#boton-live"), principal);
+  if ($("#boton-live")) enlazar($("#boton-live"), principal);
   const wa = String(T.whatsapp || "").replace(/\D/g, "");
   const waUrl = wa && "https://wa.me/" + (wa.length === 8 ? "591" + wa : wa);
   enlazar($("#pie-whatsapp"), waUrl);

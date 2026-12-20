@@ -87,7 +87,7 @@ h2 { font-weight: 300; font-size: clamp(1.7rem, 5vw, 3rem); line-height: 1.15; }
 .carrusel li:hover img { scale: 1.08; }
 
 /* ---------- Live ---------- */
-.live { padding: 6rem 1.25rem; text-align: center; background: radial-gradient(circle at 50% 0%, #9a5631, var(--madera) 40%, #5a2f1b); }
+.live { padding: 6rem 1.25rem; text-align: center; background: radial-gradient(ellipse 70% 55% at 50% 0%, rgb(138 75 42 / 0.35), transparent 70%), var(--cafe); border-top: 1px solid rgb(242 235 224 / 0.08); border-bottom: 1px solid rgb(242 235 224 / 0.08); }
 .live > div { max-width: 640px; margin: 0 auto; display: flex; flex-direction: column; align-items: center; gap: 1.3rem; }
 .en-vivo { display: inline-flex; align-items: center; gap: 0.6rem; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.3em; text-transform: uppercase; }
 .en-vivo span { width: 10px; height: 10px; border-radius: 50%; background: #ff5a4d; animation: pulso 1.6s ease-out infinite; }
@@ -212,3 +212,5 @@ body.con-tienda { overflow: hidden; }
 
 .horario { opacity: 0.85; margin: 0.4rem 0 0.8rem; text-align: center; }
 body.con-intro .barra-tienda { display: none; }
+.live .cuentas li { background: var(--cafe-2); border: 1px solid rgb(242 235 224 / 0.12); box-shadow: 0 10px 30px rgb(0 0 0 / 0.25); }
+.live-nota { opacity: 0.8; }
