@@ -188,12 +188,13 @@
   async function verSesion() {
     if (!db) return;
     const { data } = await db.auth.getSession();
-    admin = !!data.session;
+    // Solo en la dirección de la señora (entrar-tienda.html -> ?modo=tienda), nunca en la del cliente
+    admin = !!data.session && new URLSearchParams(location.search).get("modo") === "tienda";
     document.body.classList.toggle("modo-tienda", admin);
     let salir = document.getElementById("tienda-salir");
     if (admin && !salir) {
       salir = Object.assign(document.createElement("button"), { id: "tienda-salir", type: "button", className: "tienda-salir", textContent: "Salir de modo tienda" });
-      salir.onclick = async () => { await db.auth.signOut(); location.reload(); };
+      salir.onclick = async () => { await db.auth.signOut(); location.replace("index.html"); };
       document.querySelector(".tienda-barra").append(salir);
       // Botón fijo en toda la página: abrir la tienda o cambiar sus datos
       const barra = document.createElement("div");

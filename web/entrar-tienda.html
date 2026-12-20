@@ -33,7 +33,7 @@
     // Al entrar, vuelve a la tienda normal en "modo tienda" (con botones para agregar y quitar fotos)
     const S = window.TIENDA.supabase;
     const db = window.supabase.createClient(S.url, S.clave);
-    const ir = () => location.replace("index.html#tienda/mujer");
+    const ir = () => location.replace("index.html?modo=tienda#tienda/mujer");
     db.auth.getSession().then(({ data }) => data.session && ir());
     document.getElementById("entrar").onsubmit = async (e) => {
       e.preventDefault();
