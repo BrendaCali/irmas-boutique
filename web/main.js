@@ -4,23 +4,21 @@ const todos = (s) => document.querySelectorAll(s);
 const esperar = (ms) => new Promise((r) => setTimeout(r, ms));
 const calmo = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-// ---------- Datos de la tienda ----------
-todos("[data-grupo]").forEach((a) => {
-  a.href = T.grupos[a.dataset.grupo];
-  a.target = "_blank";
-  a.rel = "noopener";
-});
-if (T.ciudad) {
-  $("#ciudad").textContent = `${T.ciudad} · Envíos a domicilio`;
-  $("#ciudad").hidden = false;
-}
-if (T.tiktok) {
-  for (const a of [$("#pie-tiktok"), $("#boton-live")]) {
-    a.href = T.tiktok;
-    a.target = "_blank";
-    a.rel = "noopener";
-    a.hidden = false;
+// ---------- Datos de la tienda (se vuelven a aplicar si la tienda los cambia) ----------
+const enlazar = (a, url) => Object.assign(a, { href: url || "", target: "_blank", rel: "noopener", hidden: !url });
+function aplicarDatos() {
+  todos("[data-grupo]").forEach((a) => enlazar(a, T.grupos[a.dataset.grupo]));
+  if (T.ciudad) {
+    $("#ciudad").textContent = `${T.ciudad} · Envíos a domicilio`;
+    $("#ciudad").hidden = false;
   }
+  enlazar($("#pie-clapper"), T.clapper);
+  const principal = T.cuentas?.[0]?.usuario ? "https://www.tiktok.com/@" + T.cuentas[0].usuario : T.tiktok;
+  enlazar($("#pie-tiktok"), principal);
+  enlazar($("#boton-live"), principal);
+  const wa = String(T.whatsapp || "").replace(/\D/g, "");
+  enlazar($("#pie-whatsapp"), wa && "https://wa.me/" + (wa.length === 8 ? "591" + wa : wa));
+  armarCuentas();
 }
 
 // Ubicación: mapa de Google (sin clave) con vista de calles o de satélite
@@ -46,6 +44,51 @@ if (fecha > Date.now()) {
   setInterval(pintar, 1000);
   caja.hidden = false;
 }
+
+// ---------- Cuentas de TikTok y aviso de lives ----------
+let cuentas = [];
+function armarCuentas() {
+  $("#cuentas").innerHTML = "";
+  cuentas = (T.cuentas || []).filter((c) => c.usuario).map((c) => {
+  const li = document.createElement("li");
+  li.innerHTML = `<div><b></b><small></small></div><p class="estado"></p><a class="boton linea" target="_blank" rel="noopener"></a>`;
+  li.querySelector("b").textContent = c.nombre;
+  li.querySelector("small").textContent = "@" + c.usuario + (c.detalle ? " · " + c.detalle : "");
+  $("#cuentas").append(li);
+  return { ...c, li, inicio: Date.parse(c.live), url: "https://www.tiktok.com/@" + c.usuario };
+  });
+  revisarLives();
+}
+const faltan = (ms) => {
+  const m = Math.ceil(ms / 60000), d = Math.floor(m / 1440), h = Math.floor(m / 60) % 24;
+  return d ? `${d} d ${h} h` : h ? `${h} h ${m % 60} min` : `${m} min`;
+};
+function revisarLives() {
+  const ahora = Date.now();
+  const enVivo = [];
+  for (const c of cuentas) {
+    const fin = c.inicio + (c.horas || 3) * 3600000;
+    const vivo = c.inicio <= ahora && ahora < fin;
+    const pronto = c.inicio > ahora;
+    const a = c.li.querySelector("a");
+    c.li.classList.toggle("vivo", vivo);
+    c.li.querySelector(".estado").textContent = vivo ? "● EN VIVO AHORA" : pronto
+      ? "Próximo live: " + new Date(c.inicio).toLocaleString("es-BO", { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }) + " (en " + faltan(c.inicio - ahora) + ")"
+      : "Síguenos para enterarte del próximo live";
+    a.href = vivo ? c.url + "/live" : c.url;
+    a.textContent = vivo ? "Entrar al live" : "Seguir en TikTok";
+    if (vivo) enVivo.push(c);
+  }
+  const aviso = $("#aviso-live");
+  aviso.hidden = !enVivo.length;
+  if (enVivo.length) {
+    aviso.href = enVivo[0].url + "/live";
+    aviso.textContent = "● " + enVivo.map((c) => c.nombre).join(" y ") + (enVivo.length > 1 ? " están" : " está") + " en vivo en TikTok — Entrar";
+  }
+}
+aplicarDatos();
+window.aplicarDatos = aplicarDatos;
+setInterval(revisarLives, 30000);
 
 // La cinta de marcas se duplica para que no tenga corte
 const lista = $(".cinta ul");

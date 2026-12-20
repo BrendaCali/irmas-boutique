@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Entrar · Irma's Boutique</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; }
+    body { min-height: 100svh; display: grid; place-items: center; padding: 1.2rem; background: #2a1f1b; color: #f2ebe0; font: 16px/1.5 Jost, system-ui, sans-serif; }
+    form { width: min(100%, 380px); display: grid; gap: 0.9rem; padding: 1.4rem; border-radius: 18px; background: #3a2b24; }
+    img { width: 70%; margin: 0 auto 0.4rem; }
+    h1 { font-weight: 400; font-size: 1.2rem; text-align: center; }
+    label { display: grid; gap: 0.3rem; font-size: 0.9rem; }
+    input, button { font: inherit; min-height: 48px; padding: 0 0.9rem; border-radius: 12px; border: 1px solid rgb(242 235 224 / 0.3); background: #2a1f1b; color: inherit; }
+    button { background: #f2ebe0; color: #2a1f1b; border: 0; font-weight: 600; cursor: pointer; }
+    p { min-height: 1.5em; text-align: center; font-size: 0.95rem; }
+  </style>
+</head>
+<body>
+  <form id="entrar">
+    <img src="assets/logo.webp" alt="Irma's Boutique" width="1200" height="527">
+    <h1>Entrar para subir fotos</h1>
+    <label>Correo <input type="email" name="correo" autocomplete="username" required></label>
+    <label>Contraseña <input type="password" name="clave" autocomplete="current-password" required></label>
+    <button>Entrar</button>
+    <p id="msj"></p>
+  </form>
+
+  <script src="config.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    // Al entrar, vuelve a la tienda normal en "modo tienda" (con botones para agregar y quitar fotos)
+    const S = window.TIENDA.supabase;
+    const db = window.supabase.createClient(S.url, S.clave);
+    const ir = () => location.replace("index.html#tienda/mujer");
+    db.auth.getSession().then(({ data }) => data.session && ir());
+    document.getElementById("entrar").onsubmit = async (e) => {
+      e.preventDefault();
+      const f = new FormData(e.target);
+      const msj = document.getElementById("msj");
+      msj.textContent = "Entrando…";
+      const { error } = await db.auth.signInWithPassword({ email: f.get("correo").trim(), password: f.get("clave") });
+      if (error) msj.textContent = "Correo o contraseña incorrectos.";
+      else ir();
+    };
+  </script>
+</body>
+</html>

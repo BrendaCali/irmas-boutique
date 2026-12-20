@@ -148,3 +148,64 @@ footer small { opacity: 0.6; font-size: 0.75rem; }
   .cinta ul { flex-wrap: wrap; justify-content: center; flex: 1; }
   .cinta ul + ul { display: none; }
 }
+
+/* ---------- Cuentas de TikTok y aviso de live ---------- */
+.cuentas { list-style: none; width: 100%; display: grid; gap: 0.8rem; padding: 0; margin: 0; }
+.cuentas li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.6rem 1rem; padding: 1rem 1.2rem; border-radius: 18px; background: rgb(20 14 12 / 0.35); text-align: left; }
+.cuentas li div { display: flex; flex-direction: column; }
+.cuentas li small { opacity: 0.75; }
+.cuentas .estado { flex-basis: 100%; order: 3; margin: 0; font-size: 0.85rem; }
+.cuentas li.vivo { outline: 2px solid #ff5a4d; }
+.cuentas li.vivo .estado { color: #ff8a80; font-weight: 600; }
+.aviso-live { position: sticky; top: 0; z-index: 60; display: block; padding: 0.7rem 1rem; background: #e0362b; color: #fff; text-align: center; font-weight: 600; text-decoration: none; }
+.aviso-live[hidden] { display: none; }
+
+/* ---------- Tienda: cuartos, colgadores y ropa ---------- */
+body.con-tienda { overflow: hidden; }
+.tienda { position: fixed; inset: 0; z-index: 70; overflow-y: auto; background: var(--cafe); }
+.tienda[hidden] { display: none; }
+.tienda-barra { position: sticky; top: 0; z-index: 1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.6rem 1rem; padding: 0.9rem clamp(1rem, 4vw, 3rem); background: rgb(42 31 27 / 0.95); border-bottom: 1px solid rgb(242 235 224 / 0.15); }
+.tienda-barra h2 { flex: 1; font-weight: 400; font-size: clamp(1.1rem, 3vw, 1.5rem); text-align: center; }
+.tienda-volver, .tienda-cuartos a { min-height: 40px; display: inline-flex; align-items: center; padding: 0 1rem; border-radius: 99px; color: inherit; text-decoration: none; border: 1px solid rgb(242 235 224 / 0.4); }
+.tienda-cuartos { display: flex; gap: 0.4rem; }
+.tienda-cuartos a[aria-current="page"] { background: var(--crema); color: var(--cafe); }
+.tienda-cuerpo { padding: 1.5rem clamp(1rem, 4vw, 3rem) 4rem; max-width: 1200px; margin: 0 auto; }
+.tienda-ayuda { opacity: 0.8; margin-bottom: 1.2rem; text-align: center; }
+.colgadores, .prendas { list-style: none; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+.colgadores a { display: block; overflow: hidden; border-radius: 18px; background: var(--cafe-2); color: inherit; text-decoration: none; }
+.colgadores img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+.colgadores span { display: flex; flex-direction: column; padding: 0.8rem 1rem 1rem; }
+.colgadores strong { font-size: 1.2rem; font-weight: 500; }
+.colgadores em { font-style: normal; opacity: 0.85; }
+.colgadores small { opacity: 0.6; }
+.prendas li { overflow: hidden; border-radius: 18px; background: var(--cafe-2); }
+.prendas img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; }
+.prendas p { padding: 0.6rem 0.9rem; font-size: 0.9rem; }
+
+/* Modo tienda: agregar, quitar y describir fotos */
+.prendas li { position: relative; }
+.prendas .agregar label { aspect-ratio: 3 / 4; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.3rem; border: 2px dashed rgb(242 235 224 / 0.5); border-radius: 18px; cursor: pointer; font-size: 1.1rem; text-align: center; }
+.prendas .agregar b { font-size: 3rem; font-weight: 300; line-height: 1; }
+.prendas .quitar { position: absolute; top: 0.5rem; right: 0.5rem; width: 40px; height: 40px; border: 0; border-radius: 50%; background: #e0362b; color: #fff; font-size: 1.1rem; cursor: pointer; }
+.prendas .editar { width: calc(100% - 1rem); margin: 0.5rem; min-height: 40px; border: 1px solid rgb(242 235 224 / 0.4); border-radius: 12px; background: none; color: inherit; font: inherit; cursor: pointer; }
+.descripcion { display: grid; gap: 0.5rem; padding: 0 0.5rem 0.6rem; }
+.descripcion div { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+.descripcion input, .descripcion button { min-height: 42px; width: 100%; padding: 0 0.7rem; border-radius: 10px; border: 1px solid rgb(242 235 224 / 0.3); background: var(--cafe); color: inherit; font: inherit; }
+.descripcion button { background: var(--crema); color: var(--cafe); border: 0; font-weight: 600; }
+.tienda-salir { min-height: 40px; padding: 0 1rem; border-radius: 99px; border: 1px solid #ff8a80; background: none; color: #ff8a80; font: inherit; cursor: pointer; }
+
+/* Modo tienda: dos botones grandes (cámara / galería) */
+.prendas .agregar { display: grid; gap: 0.6rem; background: none; }
+.prendas .agregar label { aspect-ratio: auto; min-height: 130px; }
+.prendas .agregar b { font-size: 2.4rem; }
+.barra-tienda { position: fixed; left: 1rem; bottom: 1rem; z-index: 80; display: flex; flex-direction: column; gap: 0.5rem; }
+.barra-tienda a, .barra-tienda button { min-height: 46px; display: inline-flex; align-items: center; padding: 0 1.1rem; border-radius: 99px; border: 0; background: var(--crema); color: var(--cafe); font: inherit; font-weight: 600; text-decoration: none; box-shadow: 0 6px 20px rgb(0 0 0 / 0.35); cursor: pointer; }
+.datos-fondo { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; padding: 1rem; background: rgb(0 0 0 / 0.6); overflow-y: auto; }
+.datos { width: min(100%, 460px); display: grid; gap: 0.8rem; padding: 1.3rem; border-radius: 18px; background: var(--cafe-2); }
+.datos h2 { font-weight: 400; }
+.datos label { display: grid; gap: 0.25rem; font-size: 0.9rem; }
+.datos input, .datos button { min-height: 46px; padding: 0 0.8rem; border-radius: 12px; border: 1px solid rgb(242 235 224 / 0.3); background: var(--cafe); color: inherit; font: inherit; }
+.datos fieldset { display: grid; gap: 0.6rem; padding: 0.8rem; border: 1px solid rgb(242 235 224 / 0.2); border-radius: 14px; }
+.datos .borrar-live { min-height: 38px; font-size: 0.85rem; }
+.datos-botones { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
+.datos-botones button:last-child { background: var(--crema); color: var(--cafe); border: 0; font-weight: 600; }

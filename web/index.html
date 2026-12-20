@@ -15,6 +15,7 @@
   <script>document.documentElement.classList.add("js");</script>
 </head>
 <body class="con-intro">
+  <a class="aviso-live" id="aviso-live" target="_blank" rel="noopener" hidden></a>
 
   <div class="intro" id="intro">
     <video id="intro-video" muted playsinline preload="auto" poster="assets/puerta.webp" src="assets/intro.mp4" aria-hidden="true"></video>
@@ -52,13 +53,13 @@
     </section>
 
     <section class="mitades" id="secciones" aria-label="Secciones">
-      <a class="mitad" data-grupo="mujer">
+      <a class="mitad" href="#tienda/mujer">
         <img src="assets/mujer.webp" alt="Vestidos y blusas colgados en la tienda" width="600" height="750" loading="lazy">
-        <span><strong>Mujer</strong><em>Unirme al grupo de WhatsApp</em></span>
+        <span><strong>Mujer</strong><em>Ver colgadores</em></span>
       </a>
-      <a class="mitad" data-grupo="hombre">
+      <a class="mitad" href="#tienda/hombre">
         <img src="assets/hombre.webp" alt="Buzos doblados y zapatillas en una mesa" width="720" height="712" loading="lazy">
-        <span><strong>Hombre</strong><em>Unirme al grupo de WhatsApp</em></span>
+        <span><strong>Hombre</strong><em>Ver colgadores</em></span>
       </a>
     </section>
 
@@ -89,11 +90,13 @@
           <div><b data-c="m">0</b><small>min</small></div>
           <div><b data-c="s">0</b><small>seg</small></div>
         </div>
+        <ul class="cuentas" id="cuentas"></ul>
         <p>Entra a tu grupo de WhatsApp y entérate del próximo live.</p>
+        <p><b>¡Nuestra cuenta de TikTok es nueva!</b> Síguenos para que nos habiliten los lives.</p>
         <div class="botones">
           <a class="boton claro" data-grupo="mujer">Grupo Mujer</a>
           <a class="boton claro" data-grupo="hombre">Grupo Hombre</a>
-          <a class="boton linea" id="boton-live" hidden>Ver los lives en TikTok</a>
+          <a class="boton linea" id="boton-live" hidden>Seguir en TikTok</a>
         </div>
       </div>
     </section>
@@ -135,7 +138,9 @@
       <a data-grupo="mujer">Grupo Mujer</a>
       <a data-grupo="hombre">Grupo Hombre</a>
       <a href="#ubicacion">Ubicación</a>
+      <a id="pie-whatsapp" hidden>WhatsApp</a>
       <a id="pie-tiktok" hidden>TikTok</a>
+            <a id="pie-clapper" hidden>Clapper</a>
     </nav>
     <small>Las marcas mostradas pertenecen a sus respectivos dueños.</small>
   </footer>
@@ -150,7 +155,22 @@
     </div>
   </details>
 
+  <div class="tienda" id="tienda" role="dialog" aria-modal="true" aria-labelledby="tienda-titulo" hidden>
+    <header class="tienda-barra">
+      <a class="tienda-volver" id="tienda-volver" href="#secciones">← Volver</a>
+      <h2 id="tienda-titulo"></h2>
+      <nav class="tienda-cuartos" aria-label="Cuartos">
+        <a href="#tienda/mujer" data-cuarto="mujer">Mujer</a>
+        <a href="#tienda/hombre" data-cuarto="hombre">Hombre</a>
+      </nav>
+    </header>
+    <div class="tienda-cuerpo" id="tienda-cuerpo"></div>
+  </div>
+
   <script src="config.js"></script>
+  <script src="catalogo.js"></script>
   <script src="main.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="tienda.js"></script>
 </body>
 </html>
