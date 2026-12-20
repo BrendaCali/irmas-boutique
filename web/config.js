@@ -14,6 +14,7 @@ window.TIENDA = {
   cuentas: [
     { nombre: "Irma's Boutique", usuario: "irmas.boutique.qu", detalle: "Ropa de hombre, mujer y niño", live: "", horas: 3 },
     { nombre: "Irma's Accesorios", usuario: "irmas.accesorios", detalle: "Accesorios", live: "", horas: 3 },
+    { nombre: "Irma's Boutique", red: "Clapper", usuario: "Adriana8365795", detalle: "Lives en Clapper", live: "", horas: 3 },
   ],
   clapper: "https://clapperapp.com/Adriana8365795",
   whatsapp: "57751892", // número de WhatsApp de la tienda

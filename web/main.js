@@ -58,9 +58,12 @@ function armarCuentas() {
   const li = document.createElement("li");
   li.innerHTML = `<div><b></b><small></small></div><p class="estado"></p><a class="boton linea" target="_blank" rel="noopener"></a>`;
   li.querySelector("b").textContent = c.nombre;
-  li.querySelector("small").textContent = "@" + c.usuario + (c.detalle ? " · " + c.detalle : "");
+  const red = c.red || "TikTok";
+  li.querySelector("small").textContent = red + " · @" + c.usuario + (c.detalle ? " · " + c.detalle : "");
   $("#cuentas").append(li);
-  return { ...c, li, inicio: Date.parse(c.live), url: "https://www.tiktok.com/@" + c.usuario };
+  // TikTok: el live está en /live. Clapper: el live se ve en el mismo perfil.
+  const url = red === "Clapper" ? "https://clapperapp.com/" + c.usuario : "https://www.tiktok.com/@" + c.usuario;
+  return { ...c, red, li, inicio: Date.parse(c.live), url, urlLive: red === "Clapper" ? url : url + "/live" };
   });
   revisarLives();
 }
@@ -80,15 +83,15 @@ function revisarLives() {
     c.li.querySelector(".estado").textContent = vivo ? "● EN VIVO AHORA" : pronto
       ? "Próximo live: " + new Date(c.inicio).toLocaleString("es-BO", { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }) + " (en " + faltan(c.inicio - ahora) + ")"
       : "Síguenos para enterarte del próximo live";
-    a.href = vivo ? c.url + "/live" : c.url;
-    a.textContent = vivo ? "Entrar al live" : "Seguir en TikTok";
+    a.href = vivo ? c.urlLive : c.url;
+    a.textContent = vivo ? "Entrar al live" : "Seguir en " + c.red;
     if (vivo) enVivo.push(c);
   }
   const aviso = $("#aviso-live");
   aviso.hidden = !enVivo.length;
   if (enVivo.length) {
-    aviso.href = enVivo[0].url + "/live";
-    aviso.textContent = "● " + enVivo.map((c) => c.nombre).join(" y ") + (enVivo.length > 1 ? " están" : " está") + " en vivo en TikTok — Entrar";
+    aviso.href = enVivo[0].urlLive;
+    aviso.textContent = "● " + enVivo.map((c) => `${c.nombre} (${c.red})`).join(" y ") + (enVivo.length > 1 ? " están" : " está") + " en vivo — Entrar";
   }
 }
 aplicarDatos();

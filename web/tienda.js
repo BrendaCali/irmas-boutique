@@ -138,7 +138,12 @@
     const d = data?.datos || {};
     if (d.grupos) Object.assign(T.grupos, d.grupos);
     if (d.whatsapp !== undefined) T.whatsapp = d.whatsapp;
-    if (d.cuentas) T.cuentas = d.cuentas;
+    if (d.cuentas) {
+      // Cuentas guardadas por la señora + cuentas nuevas que se agreguen en config.js
+      const clave = (c) => (c.red || "TikTok") + "|" + c.nombre;
+      const nuevas = T.cuentas.filter((c) => !d.cuentas.some((g) => clave(g) === clave(c)));
+      T.cuentas = [...d.cuentas, ...nuevas];
+    }
     window.aplicarDatos?.();
   }
 
@@ -155,7 +160,7 @@
       <label>WhatsApp de la tienda <input name="whatsapp" inputmode="tel" placeholder="Ej: 57751892"></label>
       <label>Grupo de WhatsApp · Mujer <input name="mujer" placeholder="https://chat.whatsapp.com/..."></label>
       <label>Grupo de WhatsApp · Hombre <input name="hombre" placeholder="https://chat.whatsapp.com/..."></label>
-      ${c.map((x, i) => `<fieldset><legend>TikTok · ${esc(x.nombre)}</legend>
+      ${c.map((x, i) => `<fieldset><legend>${esc(x.red || "TikTok")} · ${esc(x.nombre)}</legend>
         <label>Usuario (sin @) <input name="u${i}" placeholder="irmas.boutique.qu"></label>
         <label>Próximo live <input type="datetime-local" name="l${i}"></label>
         <button type="button" class="borrar-live" data-i="${i}">Sin live programado</button></fieldset>`).join("")}
@@ -199,7 +204,7 @@
       // Botón fijo en toda la página: abrir la tienda o cambiar sus datos
       const barra = document.createElement("div");
       barra.className = "barra-tienda";
-      barra.innerHTML = `<a href="#tienda/mujer">📷 Subir ropa</a><button type="button">⚙️ WhatsApp y TikTok</button>`;
+      barra.innerHTML = `<a href="#tienda/mujer">📷 Subir ropa</a><button type="button">⚙️ WhatsApp y redes</button>`;
       barra.querySelector("button").onclick = panelDatos;
       document.body.append(barra);
     }
