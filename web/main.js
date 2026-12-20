@@ -17,7 +17,12 @@ function aplicarDatos() {
   enlazar($("#pie-tiktok"), principal);
   enlazar($("#boton-live"), principal);
   const wa = String(T.whatsapp || "").replace(/\D/g, "");
-  enlazar($("#pie-whatsapp"), wa && "https://wa.me/" + (wa.length === 8 ? "591" + wa : wa));
+  const waUrl = wa && "https://wa.me/" + (wa.length === 8 ? "591" + wa : wa);
+  enlazar($("#pie-whatsapp"), waUrl);
+  todos("[data-whatsapp]").forEach((a) => {
+    enlazar(a, waUrl);
+    if (a.classList.contains("boton")) a.textContent = "WhatsApp " + wa.slice(-8).replace(/(\d{4})(\d{4})/, "$1 $2");
+  });
   armarCuentas();
 }
 

@@ -209,3 +209,5 @@ body.con-tienda { overflow: hidden; }
 .datos .borrar-live { min-height: 38px; font-size: 0.85rem; }
 .datos-botones { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
 .datos-botones button:last-child { background: var(--crema); color: var(--cafe); border: 0; font-weight: 600; }
+
+.horario { opacity: 0.85; margin: 0.4rem 0 0.8rem; text-align: center; }
