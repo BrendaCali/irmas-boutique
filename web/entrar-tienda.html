@@ -6,10 +6,6 @@
   <meta name="robots" content="noindex">
   <title>Entrar · Irma's Boutique</title>
   <style>
-    .clave { position: relative; display: block; }
-    .clave input { padding-right: 3.2rem; }
-    .ojo { position: absolute; right: 0.4rem; top: 50%; translate: 0 -50%; width: 2.6rem; height: 2.6rem; border: 0; border-radius: 50%; background: none; font-size: 1.2rem; cursor: pointer; opacity: 0.6; }
-    .ojo[aria-pressed="true"] { opacity: 1; }
     * { box-sizing: border-box; margin: 0; }
     body { min-height: 100svh; display: grid; place-items: center; padding: 1.2rem; background: #2a1f1b; color: #f2ebe0; font: 16px/1.5 Jost, system-ui, sans-serif; }
     form { width: min(100%, 380px); display: grid; gap: 0.9rem; padding: 1.4rem; border-radius: 18px; background: #3a2b24; }
@@ -19,6 +15,10 @@
     input, button { font: inherit; min-height: 48px; padding: 0 0.9rem; border-radius: 12px; border: 1px solid rgb(242 235 224 / 0.3); background: #2a1f1b; color: inherit; }
     button { background: #f2ebe0; color: #2a1f1b; border: 0; font-weight: 600; cursor: pointer; }
     p { min-height: 1.5em; text-align: center; font-size: 0.95rem; }
+    .clave { position: relative; display: block; }
+    .clave input { width: 100%; padding-right: 3.2rem; }
+    .clave .ojo { position: absolute; right: 0.3rem; top: 50%; translate: 0 -50%; min-height: 0; width: 2.6rem; height: 2.6rem; padding: 0; display: grid; place-items: center; border: 0; border-radius: 50%; background: none; color: #9c8577; font-size: 1.1rem; font-weight: 400; cursor: pointer; }
+    .clave .ojo[aria-pressed="true"] { color: #c9a98f; }
   </style>
 </head>
 <body>
