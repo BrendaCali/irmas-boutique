@@ -41,13 +41,16 @@ on conflict (clave) do update set orden = excluded.orden;
 -- Colgadores que ya existían (solo si todavía no hay ninguno)
 insert into public.colgadores (cuarto, nombre, detalle, foto, orden)
 select * from (values
-  ('mujer', 'Tops', 'Tops y blusas', 'assets/catalogo/mujer/colgador-1/01.webp', 1),
-  ('mujer', 'Vestidos', 'Vestidos', 'assets/catalogo/mujer/colgador-2/vestido.webp', 2),
   ('hombre', 'Poleras', 'Poleras', 'assets/catalogo/hombre/poleras/01.webp', 1),
   ('hombre', 'Chompas', 'Chompas', 'assets/catalogo/hombre/chompa/01.webp', 2),
   ('hombre', 'Canguros', 'Canguros', 'assets/catalogo/hombre/canguros/01.webp', 3),
   ('hombre', 'Pijamas', 'Pijamas', 'assets/catalogo/hombre/pijama/01.webp', 4),
-  ('ninos', 'Colgador 1', 'Ropa de niños', 'assets/catalogo/ninos/colgador-1/05.webp', 1)
+  ('mujer', 'Blusas', 'Blusas', 'assets/catalogo/mujer/blusas/01.webp', 1),
+  ('mujer', 'Tops', 'Tops', 'assets/catalogo/mujer/colgador-1/01.webp', 2),
+  ('mujer', 'Pantalones', 'Pantalones', 'assets/catalogo/mujer/pantalones/01.webp', 3),
+  ('mujer', 'Vestidos', 'Vestidos', 'assets/catalogo/mujer/colgador-2/01.webp', 4),
+  ('mujer', 'Zapatos', 'Zapatos', 'assets/catalogo/mujer/zapatos/01.webp', 5),
+  ('ninos', 'Ropa de niños', 'Ropa de niños', 'assets/catalogo/ninos/colgador-1/01.webp', 1)
 ) v(cuarto, nombre, detalle, foto, orden)
 where not exists (select 1 from public.colgadores);
 
