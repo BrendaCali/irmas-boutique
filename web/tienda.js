@@ -74,6 +74,49 @@
     cuerpo.querySelectorAll(".editar").forEach((b) => (b.onclick = () => editar(b.closest("li"), g.ropa[b.dataset.i])));
   }
 
+  // Vista del cliente: todas las prendas de la sección seguidas (con filtro por colgador si hay varios)
+  function verTodo(cuarto, filtro) {
+    titulo.textContent = cuarto.titulo;
+    volver.href = "#secciones";
+    const grupos = cuarto.colgadores.filter((g) => g.ropa.length);
+    const elegidos = filtro ? grupos.filter((g) => String(cuarto.colgadores.indexOf(g) + 1) === filtro) : grupos;
+    const prendas = elegidos.flatMap((g) => g.ropa.map((p) => ({ ...p, grupo: g.nombre })));
+    const chips = grupos.length > 1 ? `<nav class="filtros">${[`<a href="#tienda/${cuarto.clave}" aria-current="${!filtro}">Todo</a>`, ...grupos.map((g) => { const n = cuarto.colgadores.indexOf(g) + 1; return `<a href="#tienda/${cuarto.clave}/${n}" aria-current="${filtro === String(n)}">${esc(g.nombre)}</a>`; })].join("")}</nav>` : "";
+    cuerpo.innerHTML = prendas.length
+      ? `${chips}<ul class="prendas vitrina">${prendas.map((p, i) => `
+        <li><button type="button" class="ver" data-i="${i}" aria-label="Ver en grande"><img src="${esc(p.foto)}" alt="${esc(p.nombre || p.grupo)}" loading="lazy"></button>
+        ${p.nombre || p.precio || p.talla ? `<p><b>${esc(p.nombre)}</b>${p.talla ? ` · Talla ${esc(p.talla)}` : ""}${p.precio ? ` · ${esc(p.precio)}` : ""}</p>` : ""}</li>`).join("")}</ul>`
+      : `<p class="tienda-ayuda">Pronto subiremos ropa en esta sección.</p>`;
+    cuerpo.querySelectorAll(".ver").forEach((b) => (b.onclick = () => verGrande(prendas, Number(b.dataset.i))));
+  }
+
+  // Foto en grande: tocar para cerrar, flechas o deslizar para pasar
+  function verGrande(prendas, i) {
+    const capa = document.createElement("div");
+    capa.className = "grande";
+    capa.innerHTML = `<img alt=""><p></p><button type="button" class="g-cerrar" aria-label="Cerrar">✕</button><button type="button" class="g-ant" aria-label="Anterior">‹</button><button type="button" class="g-sig" aria-label="Siguiente">›</button><span class="g-num"></span>`;
+    const img = capa.querySelector("img");
+    const pintar = () => {
+      const p = prendas[i];
+      img.src = p.foto;
+      capa.querySelector("p").textContent = [p.nombre, p.talla && "Talla " + p.talla, p.precio].filter(Boolean).join(" · ");
+      capa.querySelector(".g-num").textContent = `${i + 1} / ${prendas.length}`;
+    };
+    const mover = (d) => { i = (i + d + prendas.length) % prendas.length; pintar(); };
+    const cerrar = () => { capa.remove(); removeEventListener("keydown", teclas); };
+    const teclas = (e) => { if (e.key === "Escape") cerrar(); if (e.key === "ArrowLeft") mover(-1); if (e.key === "ArrowRight") mover(1); };
+    capa.querySelector(".g-cerrar").onclick = cerrar;
+    capa.querySelector(".g-ant").onclick = () => mover(-1);
+    capa.querySelector(".g-sig").onclick = () => mover(1);
+    capa.onclick = (e) => { if (e.target === capa) cerrar(); };
+    let x0 = null;
+    capa.addEventListener("touchstart", (e) => (x0 = e.touches[0].clientX), { passive: true });
+    capa.addEventListener("touchend", (e) => { if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 50) mover(dx < 0 ? 1 : -1); x0 = null; });
+    addEventListener("keydown", teclas);
+    pintar();
+    document.body.append(capa);
+  }
+
   function mostrar() {
     const [ruta, clave, n] = location.hash.slice(1).split("/");
     const cuarto = buscar(clave);
@@ -82,7 +125,8 @@
       return;
     }
     pintarNav(clave);
-    n ? verRopa(cuarto, Number(n)) : verColgadores(cuarto);
+    if (!admin) verTodo(cuarto, n);
+    else n ? verRopa(cuarto, Number(n)) : verColgadores(cuarto);
     caja.hidden = false;
     document.body.classList.add("con-tienda");
   }
@@ -366,7 +410,7 @@
   }
 
   addEventListener("hashchange", mostrar);
-  addEventListener("keydown", (e) => { if (e.key === "Escape" && !caja.hidden && !document.querySelector(".camara")) location.hash = volver.getAttribute("href"); });
+  addEventListener("keydown", (e) => { if (e.key === "Escape" && !caja.hidden && !document.querySelector(".camara, .grande")) location.hash = volver.getAttribute("href"); });
   mostrar();
   verSesion();
   cargar();
