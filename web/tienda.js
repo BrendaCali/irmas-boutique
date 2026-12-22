@@ -20,6 +20,7 @@
   const portada = (g) => g.foto || g.ropa[0]?.foto || LOGO;
   // Miniatura liviana para las listas (la foto grande solo al tocar)
   const mini = (f) => (/^assets\/catalogo\/.+\.webp$/.test(f || "") ? f.replace(/\/([^/]+)$/, "/mini/$1") : f);
+  const giro = (p) => (p.giro ? ` style="rotate: ${p.giro}deg${p.giro % 180 ? "; scale: 0.75" : ""}"` : "");
   const buscar = (clave) => cuartos.find((c) => c.clave === clave);
 
   function respaldo() {
@@ -66,14 +67,13 @@
         <label><input type="file" accept="image/*" multiple hidden><b>🖼️</b>Subir fotos</label>
       </div><p class="tienda-ayuda" id="tienda-msj"></p>` : ""}
       <ul class="prendas">${prendas.map((p, i) => `
-        <li><img src="${esc(p.foto)}" alt="${esc(p.nombre || g.detalle)}" loading="lazy">
-        ${admin && p.id ? `<button type="button" class="quitar" data-i="${i}" aria-label="Quitar esta foto">✕</button><button type="button" class="editar" data-i="${i}">✎ ${p.nombre || p.talla || p.precio ? "Editar" : "Poner descripción"}</button>` : ""}
+        <li class="${p.oculta ? "oculta" : ""}"><button type="button" class="ver" data-i="${i}" aria-label="Editar esta foto"><img src="${esc(mini(p.foto))}" alt="${esc(p.nombre || g.detalle)}" loading="lazy" decoding="async"${giro(p)}></button>
+        ${admin && p.oculta ? `<span class="marca">Oculta</span>` : ""}${admin && p.id ? `<span class="lapiz" aria-hidden="true">✎</span>` : ""}
         ${p.nombre || p.precio || p.talla ? `<p><b>${esc(p.nombre)}</b>${p.talla ? ` · Talla ${esc(p.talla)}` : ""}${p.precio ? ` · ${esc(p.precio)}` : ""}</p>` : ""}</li>`).join("")}</ul>`;
     if (!admin) return;
     cuerpo.querySelector(".sacar").onclick = () => camara(cuarto, g);
     cuerpo.querySelector(".agregar-fotos input").onchange = (e) => subirVarias(cuarto, g, [...e.target.files]);
-    cuerpo.querySelectorAll(".prendas .quitar").forEach((b) => (b.onclick = () => quitar(g.ropa[b.dataset.i])));
-    cuerpo.querySelectorAll(".editar").forEach((b) => (b.onclick = () => editar(b.closest("li"), g.ropa[b.dataset.i])));
+    cuerpo.querySelectorAll(".prendas .ver").forEach((b) => (b.onclick = () => { const p = g.ropa[b.dataset.i]; if (p?.id) editor(cuarto, g, p); else alert("Esta foto todavía no se puede editar: falta correr el SQL de Supabase."); }));
   }
 
   // Vista del cliente: todas las prendas de la sección seguidas (con filtro por colgador si hay varios)
@@ -87,7 +87,7 @@
     const chips = "";
     cuerpo.innerHTML = prendas.length
       ? `${chips}<ul class="prendas vitrina">${prendas.map((p, i) => `
-        <li><button type="button" class="ver" data-i="${i}" aria-label="Ver en grande"><img src="${esc(mini(p.foto))}" alt="${esc(p.nombre || p.grupo)}" ${i < 6 ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async" width="420" height="560"></button>
+        <li><button type="button" class="ver" data-i="${i}" aria-label="Ver en grande"><img${giro(p)} src="${esc(mini(p.foto))}" alt="${esc(p.nombre || p.grupo)}" ${i < 6 ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async" width="420" height="560"></button>
         ${p.nombre || p.precio || p.talla ? `<p><b>${esc(p.nombre)}</b>${p.talla ? ` · Talla ${esc(p.talla)}` : ""}${p.precio ? ` · ${esc(p.precio)}` : ""}</p>` : ""}</li>`).join("")}</ul>`
       : `<p class="tienda-ayuda">Pronto subiremos ropa en esta sección.</p>`;
     cuerpo.querySelectorAll(".ver").forEach((b) => (b.onclick = () => verGrande(prendas, Number(b.dataset.i))));
@@ -102,6 +102,7 @@
     const pintar = () => {
       const p = prendas[i];
       img.src = mini(p.foto);
+      img.style.rotate = (p.giro || 0) + "deg";
       const grande = new Image();
       grande.onload = () => { if (prendas[i] === p) img.src = p.foto; };
       grande.src = p.foto;
@@ -170,10 +171,14 @@
     } else {
       cuartos = rc.data.map((c) => ({ ...c, colgadores: rg.data.filter((g) => g.cuarto === c.clave).map((g, j) => {
         const fijo = window.CATALOGO?.[c.clave]?.colgadores[(g.orden || j + 1) - 1];
-        return { ...g, foto: g.foto || fijo?.foto, ropa: [...(fijo?.ropa || [])] };
+        return { ...g, foto: g.foto || fijo?.foto, ropa: [] };
       }) }));
       const porId = new Map(cuartos.flatMap((c) => c.colgadores.map((g) => [g.id, g])));
-      for (const p of rp.data || []) porId.get(p.colgador_id)?.ropa.push(p);
+      const lista = (rp.data || []).filter((p) => admin || !p.oculta);
+      lista.sort((a, b) => (a.orden ?? -1) - (b.orden ?? -1) || Date.parse(b.creado) - Date.parse(a.creado));
+      for (const p of lista) porId.get(p.colgador_id)?.ropa.push(p);
+      // Si el SQL todavía no pasó las fotos fijas, se muestran las del catálogo
+      for (const c of cuartos) c.colgadores.forEach((g, j) => { if (!g.ropa.some((p) => p.orden != null)) g.ropa.push(...(window.CATALOGO?.[c.clave]?.colgadores[(g.orden || j + 1) - 1]?.ropa || [])); });
     }
     pintarPortada();
     mostrar();
@@ -308,6 +313,69 @@
     };
   }
 
+  // Editor de una foto (modo tienda): girar, cambiar, ocultar, borrar, nombre/talla/precio
+  function editor(cuarto, g, p) {
+    let giroNuevo = p.giro || 0;
+    const fondo = document.createElement("div");
+    fondo.className = "datos-fondo";
+    fondo.innerHTML = `<form class="datos editor">
+      <div class="editor-foto"><img src="${esc(p.foto)}" alt=""></div>
+      <div class="editor-botones">
+        <button type="button" data-a="girar">↻ Girar</button>
+        <label><input type="file" accept="image/*" hidden>🔄 Cambiar foto</label>
+        <button type="button" data-a="ocultar">${p.oculta ? "👁 Mostrar" : "🙈 Ocultar"}</button>
+        <button type="button" data-a="borrar" class="peligro">🗑 Borrar</button>
+      </div>
+      <label>Nombre (opcional) <input name="nombre" placeholder="Ej: Polera roja"></label>
+      <div class="editor-fila"><label>Talla <input name="talla" placeholder="Ej: M"></label><label>Precio <input name="precio" placeholder="Ej: Bs 80"></label></div>
+      <div class="datos-botones"><button type="button" class="cerrar">Cerrar</button><button>Guardar</button></div>
+      <p class="datos-msj"></p></form>`;
+    const f = fondo.querySelector("form"), img = f.querySelector(".editor-foto img"), msj = f.querySelector(".datos-msj");
+    for (const k of ["nombre", "talla", "precio"]) f[k].value = p[k] || "";
+    const pintar = () => (img.style.rotate = giroNuevo + "deg");
+    pintar();
+    const listo = async (texto) => { msj.textContent = texto; await cargar(); fondo.remove(); };
+    const fallo = (e) => (msj.textContent = "No se pudo: " + e.message);
+    f.querySelector("[data-a=girar]").onclick = () => { giroNuevo = (giroNuevo + 90) % 360; pintar(); };
+    f.querySelector("[data-a=ocultar]").onclick = async () => {
+      msj.textContent = "Guardando…";
+      const { error } = await db.from("prendas").update({ oculta: !p.oculta }).eq("id", p.id);
+      error ? fallo(error) : listo(p.oculta ? "Ahora se ve" : "Oculta para los clientes");
+    };
+    f.querySelector("[data-a=borrar]").onclick = async () => {
+      if (!confirm("¿Borrar esta foto? No se puede deshacer.")) return;
+      msj.textContent = "Borrando…";
+      if (p.ruta) await db.storage.from(BALDE).remove([p.ruta]);
+      const { error } = await db.from("prendas").delete().eq("id", p.id);
+      error ? fallo(error) : listo("Borrada");
+    };
+    f.querySelector("input[type=file]").onchange = async (e) => {
+      const archivo = e.target.files[0];
+      if (!archivo) return;
+      msj.textContent = "Cambiando foto…";
+      try {
+        const ruta = `${cuarto.clave}/${g.id}/${Date.now()}.webp`;
+        const sub = await db.storage.from(BALDE).upload(ruta, await achicar(archivo), { contentType: "image/webp" });
+        if (sub.error) throw sub.error;
+        const foto = db.storage.from(BALDE).getPublicUrl(ruta).data.publicUrl;
+        const { error } = await db.from("prendas").update({ foto, ruta, giro: 0 }).eq("id", p.id);
+        if (error) throw error;
+        if (p.ruta) await db.storage.from(BALDE).remove([p.ruta]);
+        listo("Foto cambiada");
+      } catch (err) { fallo(err); }
+    };
+    f.querySelector(".cerrar").onclick = () => fondo.remove();
+    f.onsubmit = async (e) => {
+      e.preventDefault();
+      msj.textContent = "Guardando…";
+      const datos = Object.fromEntries(["nombre", "talla", "precio"].map((k) => [k, f[k].value.trim() || null]));
+      datos.giro = giroNuevo;
+      const { error } = await db.from("prendas").update(datos).eq("id", p.id);
+      error ? fallo(error) : listo("Guardado");
+    };
+    document.body.append(fondo);
+  }
+
   async function quitar(p) {
     if (!p || !confirm("¿Quitar esta foto del colgador?")) return;
     await db.storage.from(BALDE).remove([p.ruta]);
@@ -412,6 +480,7 @@
       barra.innerHTML = `<a href="#tienda/hombre">📷 Subir ropa</a><button type="button">⚙️ WhatsApp y redes</button>`;
       barra.querySelector("button").onclick = panelDatos;
       document.body.append(barra);
+      cargar(); // vuelve a leer para incluir las fotos ocultas
     }
     mostrar();
   }

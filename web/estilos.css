@@ -273,3 +273,16 @@ body.con-intro .barra-tienda { display: none; }
 .g-ant, .g-sig { top: 50%; translate: 0 -50%; width: 48px; height: 48px; font-size: 2rem !important; line-height: 1; }
 .g-ant { left: 0.6rem; } .g-sig { right: 0.6rem; }
 .g-num { position: absolute; top: 1.3rem; left: 1.2rem; font-size: 0.9rem; opacity: 0.8; }
+
+/* ---------- Editor de fotos (modo tienda) ---------- */
+.prendas li.oculta img { opacity: 0.35; }
+.prendas .marca { position: absolute; top: 0.5rem; left: 0.5rem; padding: 0.2rem 0.6rem; border-radius: 99px; background: #e0362b; color: #fff; font-size: 0.8rem; font-weight: 600; }
+.prendas .lapiz { position: absolute; bottom: 0.5rem; right: 0.5rem; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%; background: rgb(242 235 224 / 0.9); color: var(--cafe); pointer-events: none; }
+.prendas .ver img { transition: rotate 0.25s; }
+.editor { max-width: 440px; }
+.editor-foto { display: grid; place-items: center; height: 42svh; overflow: hidden; border-radius: 14px; background: #1a1310; }
+.editor-foto img { max-width: 100%; max-height: 100%; object-fit: contain; transition: rotate 0.25s; }
+.editor-botones { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+.editor-botones button, .editor-botones label { min-height: 46px; display: flex; align-items: center; justify-content: center; gap: 0.3rem; border: 1px solid rgb(242 235 224 / 0.35); border-radius: 12px; background: none; color: inherit; font: inherit; font-size: 0.95rem; cursor: pointer; }
+.editor-botones .peligro { border-color: #e0362b; color: #ff8a80; }
+.editor-fila { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
