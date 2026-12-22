@@ -5,7 +5,7 @@
 //          cada prenda: { foto: "ruta", nombre: "texto opcional", precio: "opcional", talla: "opcional" }
 // Las fotos van en assets/catalogo/<cuarto>/colgador-N/
 // Fotos subidas que no son prendas (letreros): no se muestran
-window.FOTOS_OCULTAS = ["mujer/colgador-1/1797801429157-0.webp", "hombre/colgador-1/1797800741546-0.webp"];
+window.FOTOS_OCULTAS = ["mujer/colgador-1/1797801429157-0.webp", "hombre/colgador-1/1797800741546-0.webp", "hombre/colgador-6/1797800255354-0.webp"];
 
 window.CATALOGO = {
   mujer: {
@@ -32,12 +32,6 @@ window.CATALOGO = {
   hombre: {
     titulo: "Cuarto de Hombre",
     colgadores: [
-      { nombre: "Colgador 1", detalle: "Jeans y pantalones", foto: "", ropa: [] },
-      { nombre: "Colgador 2", detalle: "Buzos y poleras", foto: "", ropa: [] },
-      { nombre: "Colgador 3", detalle: "Bermudas y poleras", foto: "", ropa: [] },
-      { nombre: "Colgador 4", detalle: "Abrigos y chamarras", foto: "", ropa: [] },
-      { nombre: "Colgador 5", detalle: "Poleras básicas", foto: "", ropa: [] },
-      { nombre: "Colgador 6", detalle: "Buzos y joggers", foto: "", ropa: [] },
     ],
   },
   ninos: {

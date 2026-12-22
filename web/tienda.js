@@ -39,7 +39,7 @@
     titulo.textContent = cuarto.titulo;
     volver.href = "#secciones";
     const lista = cuarto.colgadores;
-    cuerpo.innerHTML = `<p class="tienda-ayuda">${admin ? "Toca un colgador para sacar o subir fotos." : "Toca un colgador para ver la ropa que tiene."}</p>
+    cuerpo.innerHTML = `${lista.length || admin ? `<p class="tienda-ayuda">${admin ? "Toca un colgador para sacar o subir fotos." : "Toca un colgador para ver la ropa que tiene."}</p>` : ""}
       <ul class="colgadores">${lista.map((g, i) => `
       <li><a href="#tienda/${cuarto.clave}/${i + 1}">
         <img src="${esc(portada(g))}" alt="${esc(g.nombre)}: ${esc(g.detalle)}" loading="lazy"${portada(g) === LOGO ? ' class="sin-foto"' : ""}>
