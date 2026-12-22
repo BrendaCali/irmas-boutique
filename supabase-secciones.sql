@@ -35,8 +35,8 @@ create policy "tienda colgadores" on public.colgadores for all to authenticated 
 
 -- Cuartos iniciales: Mujer, Hombre y Niños
 insert into public.cuartos (clave, titulo, orden) values
-  ('mujer', 'Cuarto de Mujer', 1), ('hombre', 'Cuarto de Hombre', 2), ('ninos', 'Cuarto de Niños', 3)
-on conflict (clave) do nothing;
+  ('hombre', 'Cuarto de Hombre', 1), ('mujer', 'Cuarto de Mujer', 2), ('ninos', 'Cuarto de Niños', 3)
+on conflict (clave) do update set orden = excluded.orden;
 
 -- Colgadores que ya existían (solo si todavía no hay ninguno)
 insert into public.colgadores (cuarto, nombre, detalle, foto, orden)

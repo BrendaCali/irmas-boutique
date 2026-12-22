@@ -21,7 +21,8 @@
   const buscar = (clave) => cuartos.find((c) => c.clave === clave);
 
   function respaldo() {
-    return Object.entries(window.CATALOGO || {}).map(([clave, c], i) => ({
+    const orden = ["hombre", "mujer", "ninos"];
+    return Object.entries(window.CATALOGO || {}).sort((a, b) => orden.indexOf(a[0]) - orden.indexOf(b[0])).map(([clave, c], i) => ({
       clave, titulo: c.titulo, orden: i,
       colgadores: c.colgadores.map((g, j) => ({ ...g, orden: j + 1, ropa: [] })),
     }));
@@ -353,7 +354,7 @@
       // Botón fijo en toda la página: abrir la tienda o cambiar sus datos
       const barra = document.createElement("div");
       barra.className = "barra-tienda";
-      barra.innerHTML = `<a href="#tienda/mujer">📷 Subir ropa</a><button type="button">⚙️ WhatsApp y redes</button>`;
+      barra.innerHTML = `<a href="#tienda/hombre">📷 Subir ropa</a><button type="button">⚙️ WhatsApp y redes</button>`;
       barra.querySelector("button").onclick = panelDatos;
       document.body.append(barra);
     }
