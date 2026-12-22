@@ -18,6 +18,8 @@
   const esc = (t) => String(t ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
   const corto = (c) => c.titulo.replace(/^Cuarto de /, "");
   const portada = (g) => g.foto || g.ropa[0]?.foto || LOGO;
+  // Miniatura liviana para las listas (la foto grande solo al tocar)
+  const mini = (f) => (/^assets\/catalogo\/.+\.webp$/.test(f || "") ? f.replace(/\/([^/]+)$/, "/mini/$1") : f);
   const buscar = (clave) => cuartos.find((c) => c.clave === clave);
 
   function respaldo() {
@@ -42,7 +44,7 @@
     cuerpo.innerHTML = `${lista.length || admin ? `<p class="tienda-ayuda">${admin ? "Toca un colgador para sacar o subir fotos." : "Elige qué quieres ver."}</p>` : ""}
       <ul class="colgadores">${lista.map((g, i) => `
       <li><a href="#tienda/${cuarto.clave}/${i + 1}">
-        <img src="${esc(portada(g))}" alt="${esc(g.nombre)}: ${esc(g.detalle)}" loading="lazy"${portada(g) === LOGO ? ' class="sin-foto"' : ""}>
+        <img src="${esc(mini(portada(g)))}" alt="${esc(g.nombre)}: ${esc(g.detalle)}" loading="lazy" decoding="async"${portada(g) === LOGO ? ' class="sin-foto"' : ""}>
         <span><strong>${esc(g.nombre)}</strong><em>${esc(g.detalle)}</em><small>${g.ropa.length ? g.ropa.length + " fotos" : "Fotos pronto"}</small></span>
       </a>${admin && g.id ? `<button type="button" class="quitar" data-i="${i}" aria-label="Borrar ${esc(g.nombre)}">✕</button>` : ""}</li>`).join("")}
       ${admin ? `<li class="nuevo"><button type="button">＋<span>Nuevo colgador</span></button></li>` : ""}</ul>
@@ -85,7 +87,7 @@
     const chips = "";
     cuerpo.innerHTML = prendas.length
       ? `${chips}<ul class="prendas vitrina">${prendas.map((p, i) => `
-        <li><button type="button" class="ver" data-i="${i}" aria-label="Ver en grande"><img src="${esc(p.foto)}" alt="${esc(p.nombre || p.grupo)}" loading="lazy"></button>
+        <li><button type="button" class="ver" data-i="${i}" aria-label="Ver en grande"><img src="${esc(mini(p.foto))}" alt="${esc(p.nombre || p.grupo)}" ${i < 6 ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async" width="420" height="560"></button>
         ${p.nombre || p.precio || p.talla ? `<p><b>${esc(p.nombre)}</b>${p.talla ? ` · Talla ${esc(p.talla)}` : ""}${p.precio ? ` · ${esc(p.precio)}` : ""}</p>` : ""}</li>`).join("")}</ul>`
       : `<p class="tienda-ayuda">Pronto subiremos ropa en esta sección.</p>`;
     cuerpo.querySelectorAll(".ver").forEach((b) => (b.onclick = () => verGrande(prendas, Number(b.dataset.i))));
@@ -99,7 +101,11 @@
     const img = capa.querySelector("img");
     const pintar = () => {
       const p = prendas[i];
-      img.src = p.foto;
+      img.src = mini(p.foto);
+      const grande = new Image();
+      grande.onload = () => { if (prendas[i] === p) img.src = p.foto; };
+      grande.src = p.foto;
+      [1, -1].forEach((d) => (new Image().src = prendas[(i + d + prendas.length) % prendas.length].foto));
       capa.querySelector("p").textContent = [p.nombre, p.talla && "Talla " + p.talla, p.precio].filter(Boolean).join(" · ");
       capa.querySelector(".g-num").textContent = `${i + 1} / ${prendas.length}`;
     };
@@ -142,7 +148,7 @@
       a.className = "mitad extra";
       a.href = `#tienda/${c.clave}`;
       const foto = c.colgadores.map(portada).find((f) => f !== LOGO) || LOGO;
-      a.innerHTML = `<img src="${esc(foto)}" alt="${esc(c.titulo)}" loading="lazy"${foto === LOGO ? ' class="sin-foto"' : ""}><span><strong>${esc(corto(c))}</strong><em>Ver prendas</em></span>`;
+      a.innerHTML = `<img src="${esc(mini(foto))}" alt="${esc(c.titulo)}" loading="lazy"${foto === LOGO ? ' class="sin-foto"' : ""}><span><strong>${esc(corto(c))}</strong><em>Ver prendas</em></span>`;
       seccion.append(a);
     }
   }
