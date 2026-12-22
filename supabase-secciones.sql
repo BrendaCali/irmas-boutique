@@ -43,12 +43,12 @@ insert into public.colgadores (cuarto, nombre, detalle, foto, orden)
 select * from (values
   ('mujer', 'Colgador 1', 'Tops y blusas', null, 1),
   ('mujer', 'Colgador 2', 'Vestidos', 'assets/catalogo/mujer/colgador-2/vestido.webp', 2),
-  ('hombre', 'Colgador 1', 'Jeans y pantalones', 'assets/catalogo/hombre/colgador-1/colgador.webp', 1),
-  ('hombre', 'Colgador 2', 'Buzos y poleras', 'assets/catalogo/hombre/colgador-2/colgador.webp', 2),
-  ('hombre', 'Colgador 3', 'Bermudas y poleras', 'assets/catalogo/hombre/colgador-3/colgador.webp', 3),
-  ('hombre', 'Colgador 4', 'Abrigos y chamarras', 'assets/catalogo/hombre/colgador-4/colgador.webp', 4),
-  ('hombre', 'Colgador 5', 'Poleras básicas', 'assets/catalogo/hombre/colgador-5/colgador.webp', 5),
-  ('hombre', 'Colgador 6', 'Buzos y joggers', 'assets/catalogo/hombre/colgador-6/colgador.webp', 6),
+  ('hombre', 'Colgador 1', 'Jeans y pantalones', null, 1),
+  ('hombre', 'Colgador 2', 'Buzos y poleras', null, 2),
+  ('hombre', 'Colgador 3', 'Bermudas y poleras', null, 3),
+  ('hombre', 'Colgador 4', 'Abrigos y chamarras', null, 4),
+  ('hombre', 'Colgador 5', 'Poleras básicas', null, 5),
+  ('hombre', 'Colgador 6', 'Buzos y joggers', null, 6),
   ('ninos', 'Colgador 1', 'Ropa de niños', 'assets/catalogo/ninos/colgador-1/05.webp', 1)
 ) v(cuarto, nombre, detalle, foto, orden)
 where not exists (select 1 from public.colgadores);

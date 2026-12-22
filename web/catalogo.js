@@ -15,12 +15,12 @@ window.CATALOGO = {
   hombre: {
     titulo: "Cuarto de Hombre",
     colgadores: [
-      { nombre: "Colgador 1", detalle: "Jeans y pantalones", foto: "assets/catalogo/hombre/colgador-1/colgador.webp", ropa: [] },
-      { nombre: "Colgador 2", detalle: "Buzos y poleras", foto: "assets/catalogo/hombre/colgador-2/colgador.webp", ropa: [] },
-      { nombre: "Colgador 3", detalle: "Bermudas y poleras", foto: "assets/catalogo/hombre/colgador-3/colgador.webp", ropa: [] },
-      { nombre: "Colgador 4", detalle: "Abrigos y chamarras", foto: "assets/catalogo/hombre/colgador-4/colgador.webp", ropa: [] },
-      { nombre: "Colgador 5", detalle: "Poleras básicas", foto: "assets/catalogo/hombre/colgador-5/colgador.webp", ropa: [] },
-      { nombre: "Colgador 6", detalle: "Buzos y joggers", foto: "assets/catalogo/hombre/colgador-6/colgador.webp", ropa: [] },
+      { nombre: "Colgador 1", detalle: "Jeans y pantalones", foto: "", ropa: [] },
+      { nombre: "Colgador 2", detalle: "Buzos y poleras", foto: "", ropa: [] },
+      { nombre: "Colgador 3", detalle: "Bermudas y poleras", foto: "", ropa: [] },
+      { nombre: "Colgador 4", detalle: "Abrigos y chamarras", foto: "", ropa: [] },
+      { nombre: "Colgador 5", detalle: "Poleras básicas", foto: "", ropa: [] },
+      { nombre: "Colgador 6", detalle: "Buzos y joggers", foto: "", ropa: [] },
     ],
   },
   ninos: {
