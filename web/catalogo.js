@@ -4,12 +4,29 @@
 //   ropa:  fotos de las prendas que hay en ese colgador (se ven al abrirlo)
 //          cada prenda: { foto: "ruta", nombre: "texto opcional", precio: "opcional", talla: "opcional" }
 // Las fotos van en assets/catalogo/<cuarto>/colgador-N/
+// Fotos subidas que no son prendas (letreros): no se muestran
+window.FOTOS_OCULTAS = ["mujer/colgador-1/1797801429157-0.webp", "hombre/colgador-1/1797800741546-0.webp"];
+
 window.CATALOGO = {
   mujer: {
     titulo: "Cuarto de Mujer",
     colgadores: [
-      { nombre: "Colgador 1", detalle: "Tops y blusas", foto: "", ropa: [] },
-      { nombre: "Colgador 2", detalle: "Vestidos", foto: "assets/catalogo/mujer/colgador-2/vestido.webp", ropa: [] },
+      { nombre: "Tops", detalle: "Tops y blusas", foto: "assets/catalogo/mujer/colgador-1/01.webp", ropa: [
+        { foto: "assets/catalogo/mujer/colgador-1/01.webp" },
+        { foto: "assets/catalogo/mujer/colgador-1/02.webp" },
+        { foto: "assets/catalogo/mujer/colgador-1/03.webp" },
+        { foto: "assets/catalogo/mujer/colgador-1/04.webp" },
+        { foto: "assets/catalogo/mujer/colgador-1/05.webp" },
+        { foto: "assets/catalogo/mujer/colgador-1/06.webp" },
+        { foto: "assets/catalogo/mujer/colgador-1/07.webp" },
+        { foto: "assets/catalogo/mujer/colgador-1/08.webp" },
+        { foto: "assets/catalogo/mujer/colgador-1/09.webp" },
+        { foto: "assets/catalogo/mujer/colgador-1/10.webp" },
+        { foto: "assets/catalogo/mujer/colgador-1/11.webp" },
+        { foto: "assets/catalogo/mujer/colgador-1/12.webp" },
+        { foto: "assets/catalogo/mujer/colgador-1/13.webp" },
+      ] },
+      { nombre: "Vestidos", detalle: "Vestidos", foto: "assets/catalogo/mujer/colgador-2/vestido.webp", ropa: [] },
     ],
   },
   hombre: {

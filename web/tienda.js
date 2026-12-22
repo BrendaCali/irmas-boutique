@@ -110,6 +110,7 @@
       db.from("colgadores").select("*").order("orden"),
       db.from("prendas").select("*").order("creado", { ascending: false }),
     ]);
+    if (rp.data) rp.data = rp.data.filter((p) => !(window.FOTOS_OCULTAS || []).includes(p.ruta));
     if (rc.error || rg.error) {
       // Tablas todavía no creadas: catálogo fijo + fotos por número de colgador
       console.warn("Usando catálogo fijo:", (rc.error || rg.error).message);

@@ -41,8 +41,8 @@ on conflict (clave) do update set orden = excluded.orden;
 -- Colgadores que ya existían (solo si todavía no hay ninguno)
 insert into public.colgadores (cuarto, nombre, detalle, foto, orden)
 select * from (values
-  ('mujer', 'Colgador 1', 'Tops y blusas', null, 1),
-  ('mujer', 'Colgador 2', 'Vestidos', 'assets/catalogo/mujer/colgador-2/vestido.webp', 2),
+  ('mujer', 'Tops', 'Tops y blusas', 'assets/catalogo/mujer/colgador-1/01.webp', 1),
+  ('mujer', 'Vestidos', 'Vestidos', 'assets/catalogo/mujer/colgador-2/vestido.webp', 2),
   ('hombre', 'Colgador 1', 'Jeans y pantalones', null, 1),
   ('hombre', 'Colgador 2', 'Buzos y poleras', null, 2),
   ('hombre', 'Colgador 3', 'Bermudas y poleras', null, 3),
