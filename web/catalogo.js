@@ -8,8 +8,8 @@ window.CATALOGO = {
   mujer: {
     titulo: "Cuarto de Mujer",
     colgadores: [
-      { nombre: "Colgador 1", detalle: "Tops, blusas y shorts", foto: "assets/catalogo/mujer/colgador-1/colgador.webp", ropa: [] },
-      { nombre: "Colgador 2", detalle: "Vestidos", foto: "assets/catalogo/mujer/colgador-2/colgador.webp", ropa: [] },
+      { nombre: "Colgador 1", detalle: "Tops y blusas", foto: "", ropa: [] },
+      { nombre: "Colgador 2", detalle: "Vestidos", foto: "assets/catalogo/mujer/colgador-2/vestido.webp", ropa: [] },
     ],
   },
   hombre: {

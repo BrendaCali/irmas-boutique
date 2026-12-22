@@ -42,7 +42,7 @@
     cuerpo.innerHTML = `<p class="tienda-ayuda">${admin ? "Toca un colgador para sacar o subir fotos." : "Toca un colgador para ver la ropa que tiene."}</p>
       <ul class="colgadores">${lista.map((g, i) => `
       <li><a href="#tienda/${cuarto.clave}/${i + 1}">
-        <img src="${esc(portada(g))}" alt="${esc(g.nombre)}: ${esc(g.detalle)}" loading="lazy">
+        <img src="${esc(portada(g))}" alt="${esc(g.nombre)}: ${esc(g.detalle)}" loading="lazy"${portada(g) === LOGO ? ' class="sin-foto"' : ""}>
         <span><strong>${esc(g.nombre)}</strong><em>${esc(g.detalle)}</em><small>${g.ropa.length ? g.ropa.length + " fotos" : "Fotos pronto"}</small></span>
       </a>${admin && g.id ? `<button type="button" class="quitar" data-i="${i}" aria-label="Borrar ${esc(g.nombre)}">✕</button>` : ""}</li>`).join("")}
       ${admin ? `<li class="nuevo"><button type="button">＋<span>Nuevo colgador</span></button></li>` : ""}</ul>
@@ -97,7 +97,7 @@
       a.className = "mitad extra";
       a.href = `#tienda/${c.clave}`;
       const foto = c.colgadores.map(portada).find((f) => f !== LOGO) || LOGO;
-      a.innerHTML = `<img src="${esc(foto)}" alt="${esc(c.titulo)}" loading="lazy"${foto === LOGO ? ' class="sin-foto"' : ""}><span><strong>${esc(corto(c))}</strong><em>Ver colgadores</em></span>`;
+      a.innerHTML = `<img src="${esc(foto)}" alt="${esc(c.titulo)}" loading="lazy"${foto === LOGO ? ' class="sin-foto"' : ""}><span><strong>${esc(corto(c))}</strong><em>Ver prendas</em></span>`;
       seccion.append(a);
     }
   }
