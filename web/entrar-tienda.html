@@ -6,6 +6,10 @@
   <meta name="robots" content="noindex">
   <title>Entrar · Irma's Boutique</title>
   <style>
+    .clave { position: relative; display: block; }
+    .clave input { padding-right: 3.2rem; }
+    .ojo { position: absolute; right: 0.4rem; top: 50%; translate: 0 -50%; width: 2.6rem; height: 2.6rem; border: 0; border-radius: 50%; background: none; font-size: 1.2rem; cursor: pointer; opacity: 0.6; }
+    .ojo[aria-pressed="true"] { opacity: 1; }
     * { box-sizing: border-box; margin: 0; }
     body { min-height: 100svh; display: grid; place-items: center; padding: 1.2rem; background: #2a1f1b; color: #f2ebe0; font: 16px/1.5 Jost, system-ui, sans-serif; }
     form { width: min(100%, 380px); display: grid; gap: 0.9rem; padding: 1.4rem; border-radius: 18px; background: #3a2b24; }
@@ -22,7 +26,7 @@
     <img src="assets/logo.webp" alt="Irma's Boutique" width="1200" height="527">
     <h1>Entrar para subir fotos</h1>
     <label>Correo <input type="email" name="correo" autocomplete="username" required></label>
-    <label>Contraseña <input type="password" name="clave" autocomplete="current-password" required></label>
+    <label>Contraseña <span class="clave"><input type="password" name="clave" autocomplete="current-password" required><button type="button" class="ojo" aria-label="Mostrar contraseña">👁</button></span></label>
     <button>Entrar</button>
     <p id="msj"></p>
   </form>
@@ -45,5 +49,13 @@
       else ir();
     };
   </script>
+<script>
+  document.querySelector(".ojo").onclick = (e) => {
+    const b = e.currentTarget, i = b.previousElementSibling, ver = i.type === "password";
+    i.type = ver ? "text" : "password";
+    b.setAttribute("aria-pressed", ver);
+    b.setAttribute("aria-label", ver ? "Ocultar contraseña" : "Mostrar contraseña");
+  };
+</script>
 </body>
 </html>
