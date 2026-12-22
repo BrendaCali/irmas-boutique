@@ -49,7 +49,7 @@ select * from (values
   ('hombre', 'Colgador 4', 'Abrigos y chamarras', 'assets/catalogo/hombre/colgador-4/colgador.webp', 4),
   ('hombre', 'Colgador 5', 'Poleras básicas', 'assets/catalogo/hombre/colgador-5/colgador.webp', 5),
   ('hombre', 'Colgador 6', 'Buzos y joggers', 'assets/catalogo/hombre/colgador-6/colgador.webp', 6),
-  ('ninos', 'Colgador 1', 'Ropa de niños', null, 1)
+  ('ninos', 'Colgador 1', 'Ropa de niños', 'assets/catalogo/ninos/colgador-1/05.webp', 1)
 ) v(cuarto, nombre, detalle, foto, orden)
 where not exists (select 1 from public.colgadores);
 

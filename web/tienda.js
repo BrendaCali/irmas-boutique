@@ -24,7 +24,7 @@
     const orden = ["hombre", "mujer", "ninos"];
     return Object.entries(window.CATALOGO || {}).sort((a, b) => orden.indexOf(a[0]) - orden.indexOf(b[0])).map(([clave, c], i) => ({
       clave, titulo: c.titulo, orden: i,
-      colgadores: c.colgadores.map((g, j) => ({ ...g, orden: j + 1, ropa: [] })),
+      colgadores: c.colgadores.map((g, j) => ({ ...g, orden: j + 1, ropa: [...g.ropa] })),
     }));
   }
 
@@ -116,7 +116,10 @@
       cuartos = respaldo();
       for (const p of rp.data || []) buscar(p.cuarto)?.colgadores[p.colgador - 1]?.ropa.push(p);
     } else {
-      cuartos = rc.data.map((c) => ({ ...c, colgadores: rg.data.filter((g) => g.cuarto === c.clave).map((g) => ({ ...g, ropa: [] })) }));
+      cuartos = rc.data.map((c) => ({ ...c, colgadores: rg.data.filter((g) => g.cuarto === c.clave).map((g, j) => {
+        const fijo = window.CATALOGO?.[c.clave]?.colgadores[(g.orden || j + 1) - 1];
+        return { ...g, foto: g.foto || fijo?.foto, ropa: [...(fijo?.ropa || [])] };
+      }) }));
       const porId = new Map(cuartos.flatMap((c) => c.colgadores.map((g) => [g.id, g])));
       for (const p of rp.data || []) porId.get(p.colgador_id)?.ropa.push(p);
     }
