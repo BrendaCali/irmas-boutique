@@ -43,6 +43,10 @@ insert into public.colgadores (cuarto, nombre, detalle, foto, orden)
 select * from (values
   ('mujer', 'Tops', 'Tops y blusas', 'assets/catalogo/mujer/colgador-1/01.webp', 1),
   ('mujer', 'Vestidos', 'Vestidos', 'assets/catalogo/mujer/colgador-2/vestido.webp', 2),
+  ('hombre', 'Poleras', 'Poleras', 'assets/catalogo/hombre/poleras/01.webp', 1),
+  ('hombre', 'Chompas', 'Chompas', 'assets/catalogo/hombre/chompa/01.webp', 2),
+  ('hombre', 'Canguros', 'Canguros', 'assets/catalogo/hombre/canguros/01.webp', 3),
+  ('hombre', 'Pijamas', 'Pijamas', 'assets/catalogo/hombre/pijama/01.webp', 4),
   ('ninos', 'Colgador 1', 'Ropa de niños', 'assets/catalogo/ninos/colgador-1/05.webp', 1)
 ) v(cuarto, nombre, detalle, foto, orden)
 where not exists (select 1 from public.colgadores);
