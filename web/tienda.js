@@ -1,109 +1,258 @@
-// ---------- Tienda: cuartos -> colgadores -> ropa ----------
-// Rutas: #tienda/mujer  (lista de colgadores)   #tienda/mujer/1  (ropa del colgador 1)
-// Si la tienda inició sesión (entrar-tienda.html), en cada colgador aparece "Agregar fotos" y una ✕ en cada foto.
+// ---------- Tienda: cuartos (secciones) -> colgadores -> ropa ----------
+// Rutas: #tienda/mujer  (colgadores del cuarto)   #tienda/mujer/1  (ropa del colgador 1)
+// Cuartos y colgadores vienen de Supabase; la dueña los crea desde la página (modo tienda).
+// Si Supabase no responde, se usa catalogo.js como respaldo.
 (() => {
-  const C = window.CATALOGO || {};
   const S = (window.TIENDA || {}).supabase || {};
   const db = S.url && S.clave && window.supabase ? window.supabase.createClient(S.url, S.clave) : null;
   const BALDE = "ropa";
+  const LOGO = "assets/logo.webp";
   let admin = false;
+  let cuartos = respaldo();
 
   const caja = document.getElementById("tienda");
   const cuerpo = document.getElementById("tienda-cuerpo");
   const titulo = document.getElementById("tienda-titulo");
   const volver = document.getElementById("tienda-volver");
+  const nav = caja.querySelector(".tienda-cuartos");
   const esc = (t) => String(t ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  const corto = (c) => c.titulo.replace(/^Cuarto de /, "");
+  const portada = (g) => g.foto || g.ropa[0]?.foto || LOGO;
+  const buscar = (clave) => cuartos.find((c) => c.clave === clave);
 
-  // ---- Vistas ----
-  function colgadores(clave, cuarto) {
-    titulo.textContent = cuarto.titulo;
-    volver.href = "#secciones";
-    cuerpo.innerHTML = `<p class="tienda-ayuda">${admin ? "Toca un colgador para agregar o quitar fotos." : "Toca un colgador para ver la ropa que tiene."}</p><ul class="colgadores">${cuarto.colgadores.map((g, i) => `
-      <li><a href="#tienda/${clave}/${i + 1}">
-        <img src="${esc(g.foto)}" alt="${esc(g.nombre)}: ${esc(g.detalle)}" loading="lazy">
-        <span><strong>${esc(g.nombre)}</strong><em>${esc(g.detalle)}</em><small>${g.ropa.length ? g.ropa.length + " fotos" : "Fotos pronto"}</small></span>
-      </a></li>`).join("")}</ul>`;
+  function respaldo() {
+    return Object.entries(window.CATALOGO || {}).map(([clave, c], i) => ({
+      clave, titulo: c.titulo, orden: i,
+      colgadores: c.colgadores.map((g, j) => ({ ...g, orden: j + 1, ropa: [] })),
+    }));
   }
 
-  function ropa(clave, cuarto, n) {
+  // ---- Vistas ----
+  function pintarNav(actual) {
+    nav.innerHTML = cuartos.map((c) => `<a href="#tienda/${c.clave}" aria-current="${c.clave === actual ? "page" : "false"}">${esc(corto(c))}</a>`).join("")
+      + (admin ? `<button type="button" class="nuevo-cuarto">＋ Sección</button>` : "");
+    nav.querySelector(".nuevo-cuarto")?.addEventListener("click", nuevoCuarto);
+  }
+
+  function verColgadores(cuarto) {
+    titulo.textContent = cuarto.titulo;
+    volver.href = "#secciones";
+    const lista = cuarto.colgadores;
+    cuerpo.innerHTML = `<p class="tienda-ayuda">${admin ? "Toca un colgador para sacar o subir fotos." : "Toca un colgador para ver la ropa que tiene."}</p>
+      <ul class="colgadores">${lista.map((g, i) => `
+      <li><a href="#tienda/${cuarto.clave}/${i + 1}">
+        <img src="${esc(portada(g))}" alt="${esc(g.nombre)}: ${esc(g.detalle)}" loading="lazy">
+        <span><strong>${esc(g.nombre)}</strong><em>${esc(g.detalle)}</em><small>${g.ropa.length ? g.ropa.length + " fotos" : "Fotos pronto"}</small></span>
+      </a>${admin && g.id ? `<button type="button" class="quitar" data-i="${i}" aria-label="Borrar ${esc(g.nombre)}">✕</button>` : ""}</li>`).join("")}
+      ${admin ? `<li class="nuevo"><button type="button">＋<span>Nuevo colgador</span></button></li>` : ""}</ul>
+      ${!lista.length && !admin ? `<p class="tienda-ayuda">Pronto subiremos ropa en esta sección.</p>` : ""}`;
+    if (!admin) return;
+    cuerpo.querySelector(".nuevo button").onclick = () => nuevoColgador(cuarto);
+    cuerpo.querySelectorAll(".colgadores .quitar").forEach((b) => (b.onclick = () => borrarColgador(cuarto, lista[b.dataset.i])));
+  }
+
+  function verRopa(cuarto, n) {
     const g = cuarto.colgadores[n - 1];
-    if (!g) return colgadores(clave, cuarto);
-    titulo.textContent = `${cuarto.titulo.replace("Cuarto de ", "")} · ${g.nombre}`;
-    volver.href = `#tienda/${clave}`;
-    const prendas = g.ropa.length || admin ? g.ropa : [{ foto: g.foto, nombre: "Vista del colgador" }];
+    if (!g) return verColgadores(cuarto);
+    titulo.textContent = `${corto(cuarto)} · ${g.nombre}`;
+    volver.href = `#tienda/${cuarto.clave}`;
+    const prendas = g.ropa.length || admin ? g.ropa : [{ foto: portada(g), nombre: "Vista del colgador" }];
     cuerpo.innerHTML = `<p class="tienda-ayuda">${esc(g.detalle)}${g.ropa.length || admin ? "" : " — pronto subiremos las fotos de cada prenda."}</p>
-      <ul class="prendas">${admin ? `
-        <li class="agregar">
-          <label><input type="file" accept="image/*" capture="environment" hidden><b>📷</b>Tomar foto</label>
-          <label><input type="file" accept="image/*" multiple hidden><b>🖼️</b>Subir de la galería</label>
-        </li>` : ""}
-        ${prendas.map((p, i) => `
+      ${admin ? `<div class="agregar-fotos">
+        <button type="button" class="sacar"><b>📷</b>Sacar fotos</button>
+        <label><input type="file" accept="image/*" multiple hidden><b>🖼️</b>Subir fotos</label>
+      </div><p class="tienda-ayuda" id="tienda-msj"></p>` : ""}
+      <ul class="prendas">${prendas.map((p, i) => `
         <li><img src="${esc(p.foto)}" alt="${esc(p.nombre || g.detalle)}" loading="lazy">
         ${admin && p.id ? `<button type="button" class="quitar" data-i="${i}" aria-label="Quitar esta foto">✕</button><button type="button" class="editar" data-i="${i}">✎ ${p.nombre || p.talla || p.precio ? "Editar" : "Poner descripción"}</button>` : ""}
-        ${p.nombre || p.precio || p.talla ? `<p><b>${esc(p.nombre)}</b>${p.talla ? ` · Talla ${esc(p.talla)}` : ""}${p.precio ? ` · ${esc(p.precio)}` : ""}</p>` : ""}</li>`).join("")}</ul>
-      <p class="tienda-ayuda" id="tienda-msj"></p>`;
+        ${p.nombre || p.precio || p.talla ? `<p><b>${esc(p.nombre)}</b>${p.talla ? ` · Talla ${esc(p.talla)}` : ""}${p.precio ? ` · ${esc(p.precio)}` : ""}</p>` : ""}</li>`).join("")}</ul>`;
     if (!admin) return;
-    cuerpo.querySelectorAll(".agregar input").forEach((inp) => (inp.onchange = (e) => subir(clave, n, g, [...e.target.files])));
-    cuerpo.querySelectorAll(".quitar").forEach((b) => (b.onclick = () => quitar(g, g.ropa[b.dataset.i])));
+    cuerpo.querySelector(".sacar").onclick = () => camara(cuarto, g);
+    cuerpo.querySelector(".agregar-fotos input").onchange = (e) => subirVarias(cuarto, g, [...e.target.files]);
+    cuerpo.querySelectorAll(".prendas .quitar").forEach((b) => (b.onclick = () => quitar(g.ropa[b.dataset.i])));
     cuerpo.querySelectorAll(".editar").forEach((b) => (b.onclick = () => editar(b.closest("li"), g.ropa[b.dataset.i])));
   }
 
   function mostrar() {
     const [ruta, clave, n] = location.hash.slice(1).split("/");
-    const cuarto = C[clave];
+    const cuarto = buscar(clave);
     if (ruta !== "tienda" || !cuarto) {
       if (!caja.hidden) { caja.hidden = true; document.body.classList.remove("con-tienda"); }
       return;
     }
-    caja.querySelectorAll("[data-cuarto]").forEach((a) => a.setAttribute("aria-current", a.dataset.cuarto === clave ? "page" : "false"));
-    n ? ropa(clave, cuarto, Number(n)) : colgadores(clave, cuarto);
+    pintarNav(clave);
+    n ? verRopa(cuarto, Number(n)) : verColgadores(cuarto);
     caja.hidden = false;
     document.body.classList.add("con-tienda");
   }
 
-  // ---- Fotos guardadas en Supabase ----
+  // Tarjetas de la portada para los cuartos nuevos (Niños, etc.)
+  function pintarPortada() {
+    const seccion = document.getElementById("secciones");
+    seccion.querySelectorAll(".mitad.extra").forEach((a) => a.remove());
+    for (const c of cuartos) {
+      if (seccion.querySelector(`a[href="#tienda/${c.clave}"]`)) continue;
+      const a = document.createElement("a");
+      a.className = "mitad extra";
+      a.href = `#tienda/${c.clave}`;
+      const foto = c.colgadores.map(portada).find((f) => f !== LOGO) || LOGO;
+      a.innerHTML = `<img src="${esc(foto)}" alt="${esc(c.titulo)}" loading="lazy"${foto === LOGO ? ' class="sin-foto"' : ""}><span><strong>${esc(corto(c))}</strong><em>Ver colgadores</em></span>`;
+      seccion.append(a);
+    }
+  }
+
+  // ---- Cargar cuartos, colgadores y fotos desde Supabase ----
   async function cargar() {
     if (!db) return;
-    const { data, error } = await db.from("prendas").select("*").order("creado", { ascending: false });
-    if (error) return console.warn("No se pudo leer el catálogo:", error.message);
-    for (const cuarto of Object.values(C)) for (const g of cuarto.colgadores) g.ropa = g.ropa.filter((p) => !p.id);
-    for (const p of data) C[p.cuarto]?.colgadores[p.colgador - 1]?.ropa.push(p);
+    const [rc, rg, rp] = await Promise.all([
+      db.from("cuartos").select("*").order("orden"),
+      db.from("colgadores").select("*").order("orden"),
+      db.from("prendas").select("*").order("creado", { ascending: false }),
+    ]);
+    if (rc.error || rg.error) {
+      // Tablas todavía no creadas: catálogo fijo + fotos por número de colgador
+      console.warn("Usando catálogo fijo:", (rc.error || rg.error).message);
+      cuartos = respaldo();
+      for (const p of rp.data || []) buscar(p.cuarto)?.colgadores[p.colgador - 1]?.ropa.push(p);
+    } else {
+      cuartos = rc.data.map((c) => ({ ...c, colgadores: rg.data.filter((g) => g.cuarto === c.clave).map((g) => ({ ...g, ropa: [] })) }));
+      const porId = new Map(cuartos.flatMap((c) => c.colgadores.map((g) => [g.id, g])));
+      for (const p of rp.data || []) porId.get(p.colgador_id)?.ropa.push(p);
+    }
+    pintarPortada();
     mostrar();
   }
 
+  // ---- Crear y borrar secciones y colgadores ----
+  function formulario(tituloForm, campos, guardar) {
+    const fondo = document.createElement("div");
+    fondo.className = "datos-fondo";
+    fondo.innerHTML = `<form class="datos"><h2>${esc(tituloForm)}</h2>
+      ${campos.map((c) => `<label>${esc(c.texto)} <input name="${c.nombre}" placeholder="${esc(c.ejemplo || "")}" ${c.requerido ? "required" : ""}></label>`).join("")}
+      <div class="datos-botones"><button type="button" class="cerrar">Cancelar</button><button>Crear</button></div>
+      <p class="datos-msj"></p></form>`;
+    const f = fondo.querySelector("form");
+    campos.forEach((c) => (f[c.nombre].value = c.valor || ""));
+    f.querySelector(".cerrar").onclick = () => fondo.remove();
+    f.onsubmit = async (e) => {
+      e.preventDefault();
+      f.querySelector(".datos-msj").textContent = "Guardando…";
+      const error = await guardar(Object.fromEntries(campos.map((c) => [c.nombre, f[c.nombre].value.trim()])));
+      if (error) { f.querySelector(".datos-msj").textContent = "No se pudo: " + error.message; return; }
+      fondo.remove();
+      await cargar();
+    };
+    document.body.append(fondo);
+    f.querySelector("input").focus();
+  }
+
+  function nuevoCuarto() {
+    formulario("Nueva sección", [{ nombre: "titulo", texto: "Nombre de la sección", ejemplo: "Ej: Niños, Bebés, Accesorios", requerido: true }], async ({ titulo: t }) => {
+      const clave = t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "seccion-" + Date.now();
+      const { error } = await db.from("cuartos").insert({ clave, titulo: "Cuarto de " + t, orden: cuartos.length + 1 });
+      if (!error) location.hash = `#tienda/${clave}`;
+      return error;
+    });
+  }
+
+  function nuevoColgador(cuarto) {
+    const n = cuarto.colgadores.length + 1;
+    formulario(`Nuevo colgador · ${corto(cuarto)}`, [
+      { nombre: "nombre", texto: "Nombre", valor: `Colgador ${n}`, requerido: true },
+      { nombre: "detalle", texto: "Qué ropa tiene (opcional)", ejemplo: "Ej: Poleras de niño" },
+    ], async ({ nombre, detalle }) => {
+      const orden = Math.max(0, ...cuarto.colgadores.map((g) => g.orden || 0)) + 1;
+      const { error } = await db.from("colgadores").insert({ cuarto: cuarto.clave, nombre, detalle: detalle || null, orden });
+      return error;
+    });
+  }
+
+  async function borrarColgador(cuarto, g) {
+    const aviso = g.ropa.length ? `\nTambién se borrarán sus ${g.ropa.length} fotos.` : "";
+    if (!confirm(`¿Borrar ${g.nombre} de ${corto(cuarto)}?${aviso}`)) return;
+    if (g.ropa.length) await db.storage.from(BALDE).remove(g.ropa.map((p) => p.ruta));
+    const { error } = await db.from("colgadores").delete().eq("id", g.id);
+    if (error) alert("No se pudo borrar: " + error.message);
+    await cargar();
+  }
+
+  // ---- Subir fotos ----
   // Achica la foto en el celular (máx. 1200 px, WebP) antes de subirla
-  async function achicar(archivo) {
-    const img = await createImageBitmap(archivo);
-    const k = Math.min(1, 1200 / Math.max(img.width, img.height));
+  async function achicar(fuente) {
+    const img = fuente instanceof Blob ? await createImageBitmap(fuente) : fuente;
+    const ancho = img.videoWidth || img.width, alto = img.videoHeight || img.height;
+    const k = Math.min(1, 1200 / Math.max(ancho, alto));
     const lienzo = document.createElement("canvas");
-    lienzo.width = Math.round(img.width * k);
-    lienzo.height = Math.round(img.height * k);
+    lienzo.width = Math.round(ancho * k);
+    lienzo.height = Math.round(alto * k);
     lienzo.getContext("2d").drawImage(img, 0, 0, lienzo.width, lienzo.height);
     return new Promise((r) => lienzo.toBlob(r, "image/webp", 0.82));
   }
 
-  async function subir(clave, n, g, archivos) {
+  async function subirUna(cuarto, g, blob) {
+    const ruta = `${cuarto.clave}/${g.id || "colgador-" + g.orden}/${Date.now()}-${Math.random().toString(36).slice(2, 7)}.webp`;
+    const sub = await db.storage.from(BALDE).upload(ruta, blob, { contentType: "image/webp" });
+    if (sub.error) throw sub.error;
+    const foto = db.storage.from(BALDE).getPublicUrl(ruta).data.publicUrl;
+    const fila = { cuarto: cuarto.clave, foto, ruta, colgador: g.orden };
+    if (g.id) fila.colgador_id = g.id;
+    const ins = await db.from("prendas").insert(fila);
+    if (ins.error) throw ins.error;
+  }
+
+  async function subirVarias(cuarto, g, archivos) {
     const msj = () => document.getElementById("tienda-msj");
     let ok = 0;
     for (const [i, archivo] of archivos.entries()) {
-      msj().textContent = `Subiendo foto ${i + 1} de ${archivos.length}…`;
-      try {
-        const ruta = `${clave}/colgador-${n}/${Date.now()}-${i}.webp`;
-        const sub = await db.storage.from(BALDE).upload(ruta, await achicar(archivo), { contentType: "image/webp" });
-        if (sub.error) throw sub.error;
-        const foto = db.storage.from(BALDE).getPublicUrl(ruta).data.publicUrl;
-        const ins = await db.from("prendas").insert({ cuarto: clave, colgador: n, foto, ruta });
-        if (ins.error) throw ins.error;
-        ok++;
-      } catch (err) {
-        alert(`No se pudo subir la foto ${i + 1}: ${err.message}`);
-      }
+      if (msj()) msj().textContent = `Subiendo foto ${i + 1} de ${archivos.length}…`;
+      try { await subirUna(cuarto, g, await achicar(archivo)); ok++; } catch (err) { alert(`No se pudo subir la foto ${i + 1}: ${err.message}`); }
     }
     await cargar();
     if (msj()) msj().textContent = ok ? `¡Listo! ${ok} foto(s) agregada(s).` : "";
   }
 
-  async function quitar(g, p) {
+  // Cámara continua: saca una foto tras otra sin salir; cada foto se sube sola al colgador
+  async function camara(cuarto, g) {
+    let flujo;
+    try {
+      flujo = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" }, width: { ideal: 1920 } }, audio: false });
+    } catch {
+      // Sin cámara en vivo (permiso negado o navegador viejo): cámara normal del celular
+      const inp = Object.assign(document.createElement("input"), { type: "file", accept: "image/*", capture: "environment" });
+      inp.onchange = () => subirVarias(cuarto, g, [...inp.files]);
+      return inp.click();
+    }
+    const capa = document.createElement("div");
+    capa.className = "camara";
+    capa.innerHTML = `<video autoplay playsinline muted></video>
+      <div class="camara-arriba"><span>${esc(corto(cuarto))} · ${esc(g.nombre)}</span><b class="camara-cuenta">0 fotos</b></div>
+      <div class="camara-fotos"></div>
+      <div class="camara-abajo"><button type="button" class="camara-listo">Listo</button><button type="button" class="camara-disparo" aria-label="Sacar foto"></button><span></span></div>`;
+    document.body.append(capa);
+    const video = capa.querySelector("video");
+    video.srcObject = flujo;
+    let sacadas = 0, pendientes = 0, fallas = 0;
+    const cuenta = capa.querySelector(".camara-cuenta");
+    const contar = () => (cuenta.textContent = `${sacadas} foto${sacadas === 1 ? "" : "s"}${pendientes ? ` · subiendo ${pendientes}…` : " guardadas"}${fallas ? ` · ${fallas} con error` : ""}`);
+    capa.querySelector(".camara-disparo").onclick = async () => {
+      if (!video.videoWidth) return;
+      capa.classList.remove("flash"); void capa.offsetWidth; capa.classList.add("flash");
+      const blob = await achicar(video);
+      const mini = Object.assign(document.createElement("img"), { src: URL.createObjectURL(blob), alt: "" });
+      capa.querySelector(".camara-fotos").prepend(mini);
+      sacadas++; pendientes++; contar();
+      try { await subirUna(cuarto, g, blob); } catch { fallas++; mini.classList.add("error"); }
+      pendientes--; contar();
+    };
+    capa.querySelector(".camara-listo").onclick = async () => {
+      if (pendientes) { cuenta.textContent = `Terminando de subir ${pendientes}…`; while (pendientes) await new Promise((r) => setTimeout(r, 300)); }
+      flujo.getTracks().forEach((t) => t.stop());
+      capa.remove();
+      await cargar();
+    };
+  }
+
+  async function quitar(p) {
     if (!p || !confirm("¿Quitar esta foto del colgador?")) return;
     await db.storage.from(BALDE).remove([p.ruta]);
     const { error } = await db.from("prendas").delete().eq("id", p.id);
@@ -212,7 +361,7 @@
   }
 
   addEventListener("hashchange", mostrar);
-  addEventListener("keydown", (e) => { if (e.key === "Escape" && !caja.hidden) location.hash = volver.getAttribute("href"); });
+  addEventListener("keydown", (e) => { if (e.key === "Escape" && !caja.hidden && !document.querySelector(".camara")) location.hash = volver.getAttribute("href"); });
   mostrar();
   verSesion();
   cargar();
