@@ -39,7 +39,7 @@
     titulo.textContent = cuarto.titulo;
     volver.href = "#secciones";
     const lista = cuarto.colgadores;
-    cuerpo.innerHTML = `${lista.length || admin ? `<p class="tienda-ayuda">${admin ? "Toca un colgador para sacar o subir fotos." : "Toca un colgador para ver la ropa que tiene."}</p>` : ""}
+    cuerpo.innerHTML = `${lista.length || admin ? `<p class="tienda-ayuda">${admin ? "Toca un colgador para sacar o subir fotos." : "Elige qué quieres ver."}</p>` : ""}
       <ul class="colgadores">${lista.map((g, i) => `
       <li><a href="#tienda/${cuarto.clave}/${i + 1}">
         <img src="${esc(portada(g))}" alt="${esc(g.nombre)}: ${esc(g.detalle)}" loading="lazy"${portada(g) === LOGO ? ' class="sin-foto"' : ""}>
@@ -76,12 +76,13 @@
 
   // Vista del cliente: todas las prendas de la sección seguidas (con filtro por colgador si hay varios)
   function verTodo(cuarto, filtro) {
-    titulo.textContent = cuarto.titulo;
-    volver.href = "#secciones";
+    const g1 = filtro && cuarto.colgadores[filtro - 1];
+    titulo.textContent = g1 ? `${corto(cuarto)} · ${g1.nombre}` : cuarto.titulo;
+    volver.href = g1 ? `#tienda/${cuarto.clave}` : "#secciones";
     const grupos = cuarto.colgadores.filter((g) => g.ropa.length);
     const elegidos = filtro ? grupos.filter((g) => String(cuarto.colgadores.indexOf(g) + 1) === filtro) : grupos;
     const prendas = elegidos.flatMap((g) => g.ropa.map((p) => ({ ...p, grupo: g.nombre })));
-    const chips = grupos.length > 1 ? `<nav class="filtros">${[`<a href="#tienda/${cuarto.clave}" aria-current="${!filtro}">Todo</a>`, ...grupos.map((g) => { const n = cuarto.colgadores.indexOf(g) + 1; return `<a href="#tienda/${cuarto.clave}/${n}" aria-current="${filtro === String(n)}">${esc(g.nombre)}</a>`; })].join("")}</nav>` : "";
+    const chips = "";
     cuerpo.innerHTML = prendas.length
       ? `${chips}<ul class="prendas vitrina">${prendas.map((p, i) => `
         <li><button type="button" class="ver" data-i="${i}" aria-label="Ver en grande"><img src="${esc(p.foto)}" alt="${esc(p.nombre || p.grupo)}" loading="lazy"></button>
@@ -125,7 +126,7 @@
       return;
     }
     pintarNav(clave);
-    if (!admin) verTodo(cuarto, n);
+    if (!admin) !n && cuarto.colgadores.filter((g) => g.ropa.length).length > 1 ? verColgadores(cuarto) : verTodo(cuarto, n);
     else n ? verRopa(cuarto, Number(n)) : verColgadores(cuarto);
     caja.hidden = false;
     document.body.classList.add("con-tienda");
