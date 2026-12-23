@@ -19,6 +19,16 @@
     .clave input { width: 100%; padding-right: 3.2rem; }
     .clave .ojo { position: absolute; right: 0.3rem; top: 50%; translate: 0 -50%; min-height: 0; width: 2.6rem; height: 2.6rem; padding: 0; display: grid; place-items: center; border: 0; border-radius: 50%; background: none; color: #9c8577; font-size: 1.1rem; font-weight: 400; cursor: pointer; }
     .clave .ojo[aria-pressed="true"] { color: #c9a98f; }
+    /* 16px: con letra más chica, el iPhone agranda la página al escribir */
+    input { width: 100%; min-width: 0; font-size: 16px; }
+    /* Sin el fondo celeste que pone el navegador al autocompletar */
+    input:-webkit-autofill { -webkit-text-fill-color: #f2ebe0; caret-color: #f2ebe0; box-shadow: 0 0 0 99px #2a1f1b inset; }
+    #msj:empty { display: none; }
+    @media (max-width: 480px) {
+      form { width: min(100%, 330px); gap: 0.75rem; padding: 1.2rem; }
+      img { width: 55%; }
+      h1 { font-size: 1.05rem; }
+    }
   </style>
 </head>
 <body>

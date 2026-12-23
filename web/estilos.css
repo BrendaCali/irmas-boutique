@@ -286,3 +286,50 @@ body.con-intro .barra-tienda { display: none; }
 .editor-botones button, .editor-botones label { min-height: 46px; display: flex; align-items: center; justify-content: center; gap: 0.3rem; border: 1px solid rgb(242 235 224 / 0.35); border-radius: 12px; background: none; color: inherit; font: inherit; font-size: 0.95rem; cursor: pointer; }
 .editor-botones .peligro { border-color: #e0362b; color: #ff8a80; }
 .editor-fila { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
+
+
+/* ---------- Modo tienda en el celular (solo la administradora) ---------- */
+/* 16px: con letra más chica, el iPhone agranda la página al tocar un campo */
+.datos input { width: 100%; min-width: 0; font-size: 16px; }
+.datos > *, .datos label, .datos fieldset, .editor-fila > *, .editor-botones > * { min-width: 0; }
+.datos-fondo { grid-template-columns: minmax(0, 460px); justify-content: center; }
+@media (max-width: 719px) {
+  .modo-tienda .tienda-barra { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 0.5rem; padding: 0.6rem 0.8rem; }
+  .modo-tienda .tienda-barra h2 { font-size: 1rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .modo-tienda .tienda-volver, .modo-tienda .tienda-salir, .modo-tienda .tienda-cuartos a, .modo-tienda .nuevo-cuarto { flex: none; padding: 0 0.8rem; font-size: 0.85rem; white-space: nowrap; }
+  .modo-tienda .tienda-salir { grid-column: 3; grid-row: 1; }
+  .modo-tienda .tienda-cuartos { grid-column: 1 / -1; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .modo-tienda .tienda-cuartos::-webkit-scrollbar { display: none; }
+  .modo-tienda .tienda-cuerpo { padding: 0.8rem 0.8rem calc(5rem + env(safe-area-inset-bottom)); }
+  .modo-tienda .tienda-ayuda { margin-bottom: 0.7rem; font-size: 0.85rem; }
+  .modo-tienda #tienda-msj:empty { display: none; }
+
+  .modo-tienda .colgadores { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; }
+  .modo-tienda .colgadores span { padding: 0.5rem 0.7rem 0.6rem; line-height: 1.35; }
+  .modo-tienda .colgadores strong { font-size: 0.95rem; }
+  .modo-tienda .colgadores em, .modo-tienda .colgadores small { font-size: 0.8rem; }
+  .modo-tienda .colgadores .nuevo button { min-height: 150px; font-size: 1.8rem; }
+  .modo-tienda .colgadores .nuevo span { font-size: 0.9rem; }
+
+  .modo-tienda .agregar-fotos { gap: 0.6rem; }
+  .modo-tienda .agregar-fotos button, .modo-tienda .agregar-fotos label { min-height: 56px; flex-direction: row; gap: 0.5rem; border-radius: 14px; font-size: 0.95rem; }
+  .modo-tienda .agregar-fotos b { font-size: 1.3rem; }
+  .modo-tienda .prendas { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.4rem; }
+  .modo-tienda .prendas li { border-radius: 10px; }
+  .modo-tienda .prendas p { padding: 0.3rem 0.4rem; font-size: 0.75rem; line-height: 1.3; overflow-wrap: anywhere; }
+  .modo-tienda .prendas .marca { top: 0.3rem; left: 0.3rem; padding: 0.1rem 0.45rem; font-size: 0.7rem; }
+  /* El lápiz va sobre la foto, no sobre el texto de abajo */
+  .modo-tienda .prendas .lapiz { top: 0.3rem; right: 0.3rem; bottom: auto; width: 26px; height: 26px; font-size: 0.8rem; }
+
+  .barra-tienda { left: 0.8rem; bottom: calc(0.8rem + env(safe-area-inset-bottom)); }
+  .barra-tienda a, .barra-tienda button { min-height: 44px; padding: 0 0.9rem; font-size: 0.85rem; }
+  /* Dentro de la tienda ya se está subiendo ropa: ese botón solo tapaba las fotos */
+  .con-tienda .barra-tienda a { display: none; }
+
+  .datos-fondo { padding: 0.7rem; }
+  .datos { gap: 0.65rem; padding: 0.9rem; }
+  .datos h2 { font-size: 1.25rem; }
+  .datos input, .datos button, .editor-botones button, .editor-botones label { min-height: 44px; }
+  .editor-foto { height: 34svh; }
+  .editor-botones button, .editor-botones label { font-size: 0.9rem; }
+}

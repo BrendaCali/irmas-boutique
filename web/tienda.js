@@ -471,7 +471,7 @@
     document.body.classList.toggle("modo-tienda", admin);
     let salir = document.getElementById("tienda-salir");
     if (admin && !salir) {
-      salir = Object.assign(document.createElement("button"), { id: "tienda-salir", type: "button", className: "tienda-salir", textContent: "Salir de modo tienda" });
+      salir = Object.assign(document.createElement("button"), { id: "tienda-salir", type: "button", className: "tienda-salir", textContent: "Salir", title: "Salir de modo tienda" });
       salir.onclick = async () => { await db.auth.signOut(); location.replace("index.html"); };
       document.querySelector(".tienda-barra").append(salir);
       // Botón fijo en toda la página: abrir la tienda o cambiar sus datos
