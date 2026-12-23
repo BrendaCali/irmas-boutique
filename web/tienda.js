@@ -31,6 +31,45 @@
     }));
   }
 
+  // ---- Precarga: baja las miniaturas antes de que hagan falta, de a 4 y con prioridad baja ----
+  const pedidas = new Map(); // foto -> imagen; se guarda para que siga en memoria y aparezca al instante
+  let cola = [], bajando = 0;
+  const red = navigator.connection || {};
+  const ahorro = red.saveData || /2g/.test(red.effectiveType || ""); // no gastar datos si la conexión es muy lenta
+  function precargar(fotos, primero) {
+    if (ahorro) return;
+    const nuevas = fotos.map(mini).filter((f) => f && !pedidas.has(f));
+    cola = primero ? [...nuevas, ...cola] : [...cola, ...nuevas];
+    avanzar();
+  }
+  function avanzar() {
+    while (bajando < 4 && cola.length) {
+      const f = cola.shift();
+      if (pedidas.has(f)) continue;
+      bajando++;
+      const img = new Image();
+      pedidas.set(f, img);
+      img.fetchPriority = "low";
+      img.onload = img.onerror = () => { bajando--; avanzar(); };
+      img.src = f;
+    }
+  }
+  const primeras = (c, n) => c.colgadores.flatMap((g) => [portada(g), ...g.ropa.slice(0, n).map((p) => p.foto)]);
+  // Desde la portada: lo primero que se ve de cada sección, cuando el video de la intro ya bajó
+  function precargarSecciones() {
+    const video = document.getElementById("intro-video");
+    if (document.body.classList.contains("con-intro") && video && video.readyState < 4) return setTimeout(precargarSecciones, 500);
+    precargar(cuartos.flatMap((c) => primeras(c, 6)));
+  }
+
+  // Si la lista no cambió, no se vuelve a dibujar (así las fotos no parpadean)
+  let dibujado = "";
+  function dibujar(html) {
+    if (html === dibujado) return;
+    dibujado = html;
+    cuerpo.innerHTML = html;
+  }
+
   // ---- Vistas ----
   function pintarNav(actual) {
     nav.innerHTML = cuartos.map((c) => `<a href="#tienda/${c.clave}" aria-current="${c.clave === actual ? "page" : "false"}">${esc(corto(c))}</a>`).join("")
@@ -42,14 +81,15 @@
     titulo.textContent = cuarto.titulo;
     volver.href = "#secciones";
     const lista = cuarto.colgadores;
-    cuerpo.innerHTML = `${lista.length || admin ? `<p class="tienda-ayuda">${admin ? "Toca un colgador para sacar o subir fotos." : "Elige qué quieres ver."}</p>` : ""}
+    dibujar(`${lista.length || admin ? `<p class="tienda-ayuda">${admin ? "Toca un colgador para sacar o subir fotos." : "Elige qué quieres ver."}</p>` : ""}
       <ul class="colgadores">${lista.map((g, i) => `
       <li><a href="#tienda/${cuarto.clave}/${i + 1}">
-        <img src="${esc(mini(portada(g)))}" alt="${esc(g.nombre)}: ${esc(g.detalle)}" loading="lazy" decoding="async"${portada(g) === LOGO ? ' class="sin-foto"' : ""}>
+        <img src="${esc(mini(portada(g)))}" alt="${esc(g.nombre)}: ${esc(g.detalle)}" decoding="async"${portada(g) === LOGO ? ' class="sin-foto"' : ""}>
         <span><strong>${esc(g.nombre)}</strong><em>${esc(g.detalle)}</em><small>${g.ropa.length ? g.ropa.length + " fotos" : "Fotos pronto"}</small></span>
       </a>${admin && g.id ? `<button type="button" class="quitar" data-i="${i}" aria-label="Borrar ${esc(g.nombre)}">✕</button>` : ""}</li>`).join("")}
       ${admin ? `<li class="nuevo"><button type="button">＋<span>Nuevo colgador</span></button></li>` : ""}</ul>
-      ${!lista.length && !admin ? `<p class="tienda-ayuda">Pronto subiremos ropa en esta sección.</p>` : ""}`;
+      ${!lista.length && !admin ? `<p class="tienda-ayuda">Pronto subiremos ropa en esta sección.</p>` : ""}`);
+    precargar(primeras(cuarto, 9), true);
     if (!admin) return;
     cuerpo.querySelector(".nuevo button").onclick = () => nuevoColgador(cuarto);
     cuerpo.querySelectorAll(".colgadores .quitar").forEach((b) => (b.onclick = () => borrarColgador(cuarto, lista[b.dataset.i])));
@@ -61,15 +101,16 @@
     titulo.textContent = `${corto(cuarto)} · ${g.nombre}`;
     volver.href = `#tienda/${cuarto.clave}`;
     const prendas = g.ropa.length || admin ? g.ropa : [{ foto: portada(g), nombre: "Vista del colgador" }];
-    cuerpo.innerHTML = `<p class="tienda-ayuda">${esc(g.detalle)}${g.ropa.length || admin ? "" : " — pronto subiremos las fotos de cada prenda."}</p>
+    dibujar(`<p class="tienda-ayuda">${esc(g.detalle)}${g.ropa.length || admin ? "" : " — pronto subiremos las fotos de cada prenda."}</p>
       ${admin ? `<div class="agregar-fotos">
         <button type="button" class="sacar"><b>📷</b>Sacar fotos</button>
         <label><input type="file" accept="image/*" multiple hidden><b>🖼️</b>Subir fotos</label>
       </div><p class="tienda-ayuda" id="tienda-msj"></p>` : ""}
       <ul class="prendas">${prendas.map((p, i) => `
-        <li class="${p.oculta ? "oculta" : ""}"><button type="button" class="ver" data-i="${i}" aria-label="Editar esta foto"><img src="${esc(mini(p.foto))}" alt="${esc(p.nombre || g.detalle)}" loading="lazy" decoding="async"${giro(p)}></button>
+        <li class="${p.oculta ? "oculta" : ""}"><button type="button" class="ver" data-i="${i}" aria-label="Editar esta foto"><img src="${esc(mini(p.foto))}" alt="${esc(p.nombre || g.detalle)}" ${i < 9 ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async"${giro(p)}></button>
         ${admin && p.oculta ? `<span class="marca">Oculta</span>` : ""}${admin && p.id ? `<span class="lapiz" aria-hidden="true">✎</span>` : ""}
-        ${p.nombre || p.precio || p.talla ? `<p><b>${esc(p.nombre)}</b>${p.talla ? ` · Talla ${esc(p.talla)}` : ""}${p.precio ? ` · ${esc(p.precio)}` : ""}</p>` : ""}</li>`).join("")}</ul>`;
+        ${p.nombre || p.precio || p.talla ? `<p><b>${esc(p.nombre)}</b>${p.talla ? ` · Talla ${esc(p.talla)}` : ""}${p.precio ? ` · ${esc(p.precio)}` : ""}</p>` : ""}</li>`).join("")}</ul>`);
+    precargar(prendas.map((p) => p.foto), true);
     if (!admin) return;
     cuerpo.querySelector(".sacar").onclick = () => camara(cuarto, g);
     cuerpo.querySelector(".agregar-fotos input").onchange = (e) => subirVarias(cuarto, g, [...e.target.files]);
@@ -85,11 +126,12 @@
     const elegidos = filtro ? grupos.filter((g) => String(cuarto.colgadores.indexOf(g) + 1) === filtro) : grupos;
     const prendas = elegidos.flatMap((g) => g.ropa.map((p) => ({ ...p, grupo: g.nombre })));
     const chips = "";
-    cuerpo.innerHTML = prendas.length
+    dibujar(prendas.length
       ? `${chips}<ul class="prendas vitrina">${prendas.map((p, i) => `
         <li><button type="button" class="ver" data-i="${i}" aria-label="Ver en grande"><img${giro(p)} src="${esc(mini(p.foto))}" alt="${esc(p.nombre || p.grupo)}" ${i < 6 ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async" width="420" height="560"></button>
         ${p.nombre || p.precio || p.talla ? `<p><b>${esc(p.nombre)}</b>${p.talla ? ` · Talla ${esc(p.talla)}` : ""}${p.precio ? ` · ${esc(p.precio)}` : ""}</p>` : ""}</li>`).join("")}</ul>`
-      : `<p class="tienda-ayuda">Pronto subiremos ropa en esta sección.</p>`;
+      : `<p class="tienda-ayuda">Pronto subiremos ropa en esta sección.</p>`);
+    precargar(prendas.map((p) => p.foto), true);
     cuerpo.querySelectorAll(".ver").forEach((b) => (b.onclick = () => verGrande(prendas, Number(b.dataset.i))));
   }
 
@@ -182,6 +224,7 @@
     }
     pintarPortada();
     mostrar();
+    precargarSecciones();
   }
 
   // ---- Crear y borrar secciones y colgadores ----
@@ -252,7 +295,7 @@
 
   async function subirUna(cuarto, g, blob) {
     const ruta = `${cuarto.clave}/${g.id || "colgador-" + g.orden}/${Date.now()}-${Math.random().toString(36).slice(2, 7)}.webp`;
-    const sub = await db.storage.from(BALDE).upload(ruta, blob, { contentType: "image/webp" });
+    const sub = await db.storage.from(BALDE).upload(ruta, blob, { contentType: "image/webp", cacheControl: "31536000" });
     if (sub.error) throw sub.error;
     const foto = db.storage.from(BALDE).getPublicUrl(ruta).data.publicUrl;
     const fila = { cuarto: cuarto.clave, foto, ruta, colgador: g.orden };
@@ -355,7 +398,7 @@
       msj.textContent = "Cambiando foto…";
       try {
         const ruta = `${cuarto.clave}/${g.id}/${Date.now()}.webp`;
-        const sub = await db.storage.from(BALDE).upload(ruta, await achicar(archivo), { contentType: "image/webp" });
+        const sub = await db.storage.from(BALDE).upload(ruta, await achicar(archivo), { contentType: "image/webp", cacheControl: "31536000" });
         if (sub.error) throw sub.error;
         const foto = db.storage.from(BALDE).getPublicUrl(ruta).data.publicUrl;
         const { error } = await db.from("prendas").update({ foto, ruta, giro: 0 }).eq("id", p.id);
